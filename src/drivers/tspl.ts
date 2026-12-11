@@ -35,6 +35,7 @@ export function setup(cfg: LabelConfig): string[] {
     'DIRECTION 0,0',
     'REFERENCE 0,0',
     'OFFSET 0 mm',
+    cfg.raw.cutter ? 'SET CUTTER 1' : 'SET CUTTER OFF',
     'SET TEAR ON',
     `DENSITY ${Math.max(0, Math.min(15, Math.round(cfg.raw.darkness / 2)))}`,
     `SPEED ${Math.max(1, Math.min(6, Math.round(cfg.raw.speed)))}`,

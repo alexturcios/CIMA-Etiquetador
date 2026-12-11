@@ -1,4 +1,6 @@
-# Etiquetas de precio (góndola 80 × 30 mm)
+# Etiquetas de precio (góndola 80 × 40 mm)
+
+Tamaño por defecto 80 × 40 mm: el contenido ocupa 30 mm y el *Corrimiento vertical* (9.75 mm) lo baja al borde inferior. Si cambia el rollo, ajuste **Alto** y el corrimiento en ⚙️ Ajustes.
 
 Aplicación web para imprimir etiquetas de precio desde un Excel. Todo se procesa en el navegador: no hay servidor y los datos no salen de la computadora.
 
@@ -20,7 +22,7 @@ Aplicación web para imprimir etiquetas de precio desde un Excel. Todo se proces
 
 | Salida | Para qué |
 | --- | --- |
-| **Impresora (navegador)** | Uso normal. Diálogo de impresión → driver de Windows. Una etiqueta por página de 80×30 mm. |
+| **Impresora (navegador)** | Uso normal. Diálogo de impresión → driver de Windows. Una etiqueta por página de 80×40 mm. |
 | **PDF** | Probar en impresora de oficina (imprimir al **100 % / Tamaño real**) y archivar. |
 | **Simulador** | Ver en pantalla los puntos exactos que quemará el cabezal (1 bit, 203/300 dpi, rotación). |
 | **ZPL (Zebra)** | Descarga `.zpl`. Modo *imagen* (idéntico al simulador) o *nativo* (texto y código de la impresora). |
@@ -38,11 +40,13 @@ En el paso 3, al elegir ZPL o TSPL, el campo **Enviar a la impresora** ofrece:
 - **Puerto serie / Bluetooth (Web Serial)** — Chrome/Edge, para impresoras que aparecen como puerto COM.
 - **Descargar archivo** — guarda el `.zpl`/`.prn`.
 
+**Corte automático:** la casilla *Cortar después de cada etiqueta* envía `SET CUTTER 1` (TSPL) o `^MMC` (ZPL). Sólo sirve si la impresora tiene cortador instalado; si no lo tiene, déjela desmarcada.
+
 Herramientas para pruebas en vivo: **Calibrar sensor de etiquetas** (TSPL `GAPDETECT` / ZPL `~JC`), **Imprimir página de configuración** y **Avanzar una etiqueta**.
 
 > El ayudante sólo acepta peticiones de este sitio (`alexturcios.github.io`, `etiquetas.supercima.com`), de `localhost` y del archivo offline. El archivo offline no incluye los archivos del ayudante: descárguelos desde el sitio.
 
-**Orientación:** si el rollo sale con el lado de 30 mm a lo ancho del cabezal (etiquetas una tras otra a lo largo de 80 mm), ponga **Rotación 90°** en Ajustes para ZPL/TSPL; si sale de cabeza, 270°. Si la imagen sale en negativo (fondo negro), marque *Invertir imagen* en el panel TSPL.
+**Orientación:** si el rollo sale con el lado corto a lo ancho del cabezal (etiquetas una tras otra a lo largo de 80 mm), ponga **Rotación 90°** en Ajustes para ZPL/TSPL; si sale de cabeza, 270°. Si la imagen sale en negativo (fondo negro), marque *Invertir imagen* en el panel TSPL.
 
 ### Hoja de calibración (sin rollo)
 
@@ -51,11 +55,11 @@ En el paso 3, *Hoja de calibración*: imprime en Carta o A4 varias etiquetas a e
 ## Lista de verificación en la tienda (primera instalación)
 
 1. **Impresora**: anote marca y modelo, **resolución (203 o 300 dpi)** y **ancho del cabezal** (debe ser ≥ 80 mm; las de 4" = 104 mm sirven).
-2. **Etiqueta**: troquelada 80 × 30 mm; anote si es **térmica directa** (sin cinta) o **transferencia** (con cinta) y el **gap** (separación, normalmente 2–3 mm). Confirme si el rollo sale con el lado de 80 mm o el de 30 mm primero.
+2. **Etiqueta**: troquelada 80 × 40 mm; anote si es **térmica directa** (sin cinta) o **transferencia** (con cinta) y el **gap** (separación, normalmente 2–3 mm). Confirme si el rollo sale con el lado de 80 mm o el de 40 mm primero.
 3. **Calibrar el sensor de gap** en la impresora (botón FEED sostenido o utilidad del fabricante) para que se detenga exactamente en cada etiqueta.
-4. **Driver de Windows**: instale el driver del fabricante; en *Preferencias de impresión* cree el tamaño de papel **80 × 30 mm**, márgenes 0, la resolución real y la oscuridad/velocidad.
-5. En la aplicación → ⚙️ **Ajustes**: ponga los **dpi** correctos (203 → módulo de 3 puntos = 0.375 mm; 300 → 4 puntos = 0.333 mm). Si la impresora alimenta el lado de 30 mm primero, use **Rotación 90°** (o 270°).
-6. En el diálogo del navegador: impresora de etiquetas, papel **80 × 30 mm**, márgenes **Ninguno**, escala **100 %** (no “Ajustar a la página”), sin encabezados ni pies.
+4. **Driver de Windows**: instale el driver del fabricante; en *Preferencias de impresión* cree el tamaño de papel **80 × 40 mm**, márgenes 0, la resolución real y la oscuridad/velocidad.
+5. En la aplicación → ⚙️ **Ajustes**: ponga los **dpi** correctos (203 → módulo de 3 puntos = 0.375 mm; 300 → 4 puntos = 0.333 mm). Si la impresora alimenta el lado corto primero, use **Rotación 90°** (o 270°).
+6. En el diálogo del navegador: impresora de etiquetas, papel **80 × 40 mm**, márgenes **Ninguno**, escala **100 %** (no “Ajustar a la página”), sin encabezados ni pies.
 7. Imprima **1 etiqueta de prueba**. Verifique que el contenido quede centrado (si no, use *Corrimiento horizontal/vertical* en Ajustes) y que el texto no salga pálido (suba la oscuridad o el *Umbral de negro*).
 8. **Escanee** el código con el lector del POS: debe encontrar el producto. Pruebe especialmente un código de 12 dígitos (UPC-A), uno de 8 (UPC-E) y uno de carne/pollo con prefijo **2**.
 9. Imprima los **lotes** completos.

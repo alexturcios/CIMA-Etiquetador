@@ -22,7 +22,7 @@ const SECTIONS: { title: string; fields: Field[] }[] = [
     fields: [
       { path: 'dpi', label: 'Resolución', kind: 'select', options: [[203, '203 dpi (8 puntos/mm)'], [300, '300 dpi (12 puntos/mm)']] },
       { path: 'moduleDots', label: 'Ancho de barra (módulo)', unit: 'puntos', step: 1, min: 0, max: 8, help: '0 = automático (3 a 203 dpi, 4 a 300 dpi)' },
-      { path: 'rotation', label: 'Rotación de salida', kind: 'select', options: [[0, '0°'], [90, '90°'], [180, '180°'], [270, '270°']], help: 'Si la impresora alimenta el lado de 30 mm primero' },
+      { path: 'rotation', label: 'Rotación de salida', kind: 'select', options: [[0, '0°'], [90, '90°'], [180, '180°'], [270, '270°']], help: 'Si la impresora alimenta el lado corto primero' },
       { path: 'offsetXmm', label: 'Corrimiento horizontal', unit: 'mm', step: 0.25 },
       { path: 'offsetYmm', label: 'Corrimiento vertical', unit: 'mm', step: 0.25 },
       { path: 'threshold', label: 'Umbral de negro (1 bit)', step: 5, min: 40, max: 250, help: 'Más alto = texto más grueso' },

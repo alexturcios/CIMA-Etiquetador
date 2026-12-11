@@ -74,6 +74,7 @@ function header(cfg: LabelConfig, w: number, h: number): string[] {
     '^CI28', // UTF-8
     cfg.raw.media === 'transferencia' ? '^MTT' : '^MTD',
     '^MNY', // sensor de espacio (etiquetas troqueladas)
+    cfg.raw.cutter ? '^MMC' : '^MMT', // cortar cada etiqueta / arrancar
     `^PW${w}`,
     `^LL${h}`,
     '^LH0,0',

@@ -1,6 +1,6 @@
 /**
  * BrowserPrintDriver: imprime con el diálogo del navegador → cualquier driver de Windows.
- * Una etiqueta por página, @page 80×30 mm sin márgenes, código como PNG de 1 bit a los dpi exactos.
+ * Una etiqueta por página, @page 80×40 mm sin márgenes, código como PNG de 1 bit a los dpi exactos.
  */
 import { isRotated90, type LabelConfig } from '../config';
 import { bitmapToPngUrl, type Bitmap } from '../lib/bitmap';
@@ -64,7 +64,7 @@ export async function printHtmlPages(pagesHtml: string, pageCss: string, cleanup
 export class BrowserPrintDriver implements PrintDriver {
   id = 'browser' as const;
   name = 'Impresora (navegador)';
-  description = 'Abre el diálogo de impresión. Funciona con cualquier driver de Windows configurado a 80×30 mm.';
+  description = 'Abre el diálogo de impresión. Funciona con cualquier driver de Windows configurado a 80×40 mm.';
 
   async render(labels: LabelJob[], cfg: LabelConfig, opts: PrintOptions = {}): Promise<void> {
     const page = pageSizeMm(cfg);

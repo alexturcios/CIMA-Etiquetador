@@ -141,7 +141,8 @@ export function layoutLabel(data: LabelData, cfg: LabelConfig, measure: FontMeas
   const p = cfg.price;
   const right = W - margin;
   const boxTop = p.topMm > 0 ? mm(p.topMm) : nameReserveBottom;
-  let boxBottom = H - margin;
+  // el bloque de contenido termina en barcode.bottomMm; el corrimiento vertical lo mueve dentro de la etiqueta
+  let boxBottom = Math.min(H - margin, bottom);
   let unit: LabelLayout['price']['unit'];
   if (data.unit) {
     const size = mm(p.unitSizeMm);

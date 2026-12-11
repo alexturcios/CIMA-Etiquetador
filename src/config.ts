@@ -13,6 +13,8 @@ export interface LabelConfig {
   /** Tamaño de la etiqueta troquelada. */
   widthMm: number;
   heightMm: number;
+  /** Versión de los valores por defecto (para actualizar ajustes guardados). */
+  version: number;
   /** Separación (gap) entre etiquetas en el rollo — sólo para ZPL/TSPL. */
   gapMm: number;
   /** Margen de seguridad en los 4 lados. */
@@ -21,7 +23,7 @@ export interface LabelConfig {
   dpi: 203 | 300;
   /** Ancho del módulo (barra más delgada) en puntos. 0 = automático (3 @203, 4 @300). */
   moduleDots: number;
-  /** Rotación de la salida, por si la impresora alimenta el lado de 30 mm primero. */
+  /** Rotación de la salida, por si la impresora alimenta el lado corto primero. */
   rotation: Rotation;
   /** Desplazamiento fino de todo el contenido (calibración en sitio). */
   offsetXmm: number;
@@ -98,19 +100,24 @@ export interface LabelConfig {
     serialBaud: number;
     /** TSPL: invertir los bits de BITMAP si la impresora sale en negativo. */
     tsplInvert: boolean;
+    /** Cortar después de cada etiqueta (sólo impresoras con cortador). */
+    cutter: boolean;
   };
 }
 
+export const CONFIG_VERSION = 2;
+
 export const DEFAULT_CONFIG: LabelConfig = {
   widthMm: 80,
-  heightMm: 30,
+  heightMm: 40,
+  version: CONFIG_VERSION,
   gapMm: 3,
   marginMm: 1.5,
   dpi: 203,
   moduleDots: 0,
   rotation: 0,
   offsetXmm: 0,
-  offsetYmm: 0,
+  offsetYmm: 9.75,
   threshold: 150,
   fontFamily: 'Arial, Helvetica, sans-serif',
 
@@ -166,6 +173,7 @@ export const DEFAULT_CONFIG: LabelConfig = {
     netHost: '',
     serialBaud: 9600,
     tsplInvert: false,
+    cutter: false,
   },
 };
 
@@ -191,6 +199,17 @@ export function isRotated90(cfg: Pick<LabelConfig, 'rotation'>): boolean {
 
 /** Une recursivamente un objeto parcial (p.ej. guardado en localStorage) con los valores por defecto. */
 export function mergeConfig(base: LabelConfig, patch: unknown): LabelConfig {
+  if (patch && typeof patch === 'object') {
+    const p = { ...(patch as Record<string, unknown>) };
+    const v = typeof p.version === 'number' ? p.version : 1;
+    // v2: etiquetas de 80×40 mm con el contenido abajo (corrimiento vertical 9.75 mm)
+    if (v < 2) {
+      delete p.heightMm;
+      delete p.offsetYmm;
+    }
+    p.version = CONFIG_VERSION;
+    patch = p;
+  }
   return deepMerge(base, patch) as LabelConfig;
 }
 

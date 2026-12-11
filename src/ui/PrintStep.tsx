@@ -167,7 +167,7 @@ export function PrintStep({ jobs, signature, cfg, setCfg, driverId, setDriverId,
         {msg && <div class={`alert alert-${msg.kind === 'ok' ? 'ok' : msg.kind === 'error' ? 'error' : 'info'}`}>{msg.text}</div>}
         {driverId === 'browser' && (
           <p class="muted small">
-            En el diálogo: elija la impresora de etiquetas, tamaño de papel <b>80 × 30 mm</b>, márgenes <b>Ninguno</b>, escala <b>100 %</b> (no
+            En el diálogo: elija la impresora de etiquetas, tamaño de papel <b>80 × 40 mm</b>, márgenes <b>Ninguno</b>, escala <b>100 %</b> (no
             “Ajustar”). Rotación actual: {cfg.rotation}°.{' '}
             <button class="btn btn-link" type="button" onClick={onSettings}>
               Ajustes

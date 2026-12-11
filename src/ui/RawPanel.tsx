@@ -85,6 +85,10 @@ export function RawPanel({ lang, cfg, setCfg, busy, run, onMessage }: Props) {
           <span>Velocidad (pulg/s)</span>
           <input type="number" min={1} max={8} value={raw.speed} onChange={(e) => setRaw({ speed: Number((e.target as HTMLInputElement).value) })} />
         </label>
+        <label class="field field-check">
+          <span>Cortar después de cada etiqueta (sólo si la impresora tiene cortador)</span>
+          <input type="checkbox" checked={raw.cutter} onChange={(e) => setRaw({ cutter: (e.target as HTMLInputElement).checked })} />
+        </label>
         {lang === 'tspl' && (
           <label class="field field-check">
             <span>Invertir imagen (si sale en negativo)</span>
@@ -192,7 +196,7 @@ export function RawPanel({ lang, cfg, setCfg, busy, run, onMessage }: Props) {
 
       <p class="muted small">
         Tamaño enviado: {rot90 ? `${cfg.heightMm} × ${cfg.widthMm}` : `${cfg.widthMm} × ${cfg.heightMm}`} mm (rotación {cfg.rotation}°).{' '}
-        {!rot90 && 'Si el rollo sale con el lado de 30 mm a lo ancho del cabezal (lo más común), ponga Rotación 90° en Ajustes.'}
+        {!rot90 && 'Si el rollo sale con el lado corto a lo ancho del cabezal (lo más común), ponga Rotación 90° en Ajustes.'}
         {mode(raw.mode, rot90)}
       </p>
     </div>
