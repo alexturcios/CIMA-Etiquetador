@@ -1,0 +1,9 @@
+node_modules
+dist
+dist-offline
+*.log
+.DS_Store
+~$*
+
+# Lista real de la tienda (no publicar en el repositorio)
+Lista de Productos.xlsx
