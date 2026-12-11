@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { LabelConfig } from '../config';
 import { DRIVER_ORDER, DRIVERS, type DriverId } from '../drivers';
-import { TRANSPORTS } from '../drivers/transport';
 import { calibrationPdf, PAPER, printCalibrationSheet, type Paper } from '../lib/calibration';
 import { batches, type LabelJob } from '../lib/labels';
 import { load, save } from '../lib/storage';
+import { RawPanel } from './RawPanel';
 
 interface Props {
   jobs: LabelJob[];
@@ -64,16 +64,23 @@ export function PrintStep({ jobs, signature, cfg, setCfg, driverId, setDriverId,
 
   const printTest = () =>
     run('Preparando etiqueta de prueba', async () => {
-      await driver.render([jobs[start - 1] ?? jobs[0]], cfg, { onProgress: (d, t) => setPrep({ done: d, total: t }), fileBase: 'prueba' });
-      setMsg({ kind: 'ok', text: 'Etiqueta de prueba enviada. Revise que quede centrada y escanee el código de barras.' });
+      let result = '';
+      await driver.render([jobs[start - 1] ?? jobs[0]], cfg, {
+        onProgress: (d, t) => setPrep({ done: d, total: t }),
+        fileBase: 'prueba',
+        onResult: (m) => (result = m),
+      });
+      setMsg({ kind: 'ok', text: `${result ? result + '. ' : ''}Revise que la etiqueta quede centrada y escanee el código de barras.` });
     });
 
   const printBatch = async () => {
     if (!next) return;
+    let result = '';
     const ok = await run(`Preparando etiquetas ${next.start}–${next.end}`, async () => {
       await driver.render(next.items, cfg, {
         onProgress: (d, t) => setPrep({ done: d, total: t }),
         fileBase: `etiquetas_${next.start}-${next.end}`,
+        onResult: (m) => (result = m),
       });
     });
     if (ok) {
@@ -84,14 +91,15 @@ export function PrintStep({ jobs, signature, cfg, setCfg, driverId, setDriverId,
           text:
             next.end >= total
               ? `¡Listo! Se enviaron las ${total} etiquetas.`
-              : `Lote ${next.start}–${next.end} enviado. Si algo salió mal, cambie “Empezar desde” y repita.`,
+              : `Lote ${next.start}–${next.end} enviado${result ? ` (${result})` : ''}. Si algo salió mal, cambie “Empezar desde” y repita.`,
         });
       } else setMsg({ kind: 'ok', text: `Simulación de ${next.start}–${next.end} abierta.` });
     }
   };
 
-  const raw = cfg.raw;
-  const setRaw = (patch: Partial<LabelConfig['raw']>) => setCfg({ ...cfg, raw: { ...raw, ...patch } });
+  const isRaw = driverId === 'zpl' || driverId === 'tspl';
+  const sends = isRaw && cfg.raw.transport !== 'download';
+
 
   return (
     <section class="step-panel">
@@ -107,45 +115,8 @@ export function PrintStep({ jobs, signature, cfg, setCfg, driverId, setDriverId,
         ))}
       </div>
 
-      {(driverId === 'zpl' || driverId === 'tspl') && (
-        <div class="raw-opts">
-          <label class="field">
-            <span>Modo</span>
-            <select value={raw.mode} onChange={(e) => setRaw({ mode: (e.target as HTMLSelectElement).value as 'bitmap' | 'nativo' })}>
-              <option value="bitmap">Imagen completa (idéntico al simulador)</option>
-              <option value="nativo">Comandos nativos (texto + código de la impresora)</option>
-            </select>
-          </label>
-          <label class="field">
-            <span>Oscuridad</span>
-            <input type="number" min={0} max={30} value={raw.darkness} onChange={(e) => setRaw({ darkness: Number((e.target as HTMLInputElement).value) })} />
-          </label>
-          <label class="field">
-            <span>Velocidad (pulg/s)</span>
-            <input type="number" min={1} max={8} value={raw.speed} onChange={(e) => setRaw({ speed: Number((e.target as HTMLInputElement).value) })} />
-          </label>
-          <label class="field">
-            <span>Tipo</span>
-            <select value={raw.media} onChange={(e) => setRaw({ media: (e.target as HTMLSelectElement).value as LabelConfig['raw']['media'] })}>
-              <option value="termica_directa">Térmica directa (sin cinta)</option>
-              <option value="transferencia">Transferencia térmica (con cinta)</option>
-            </select>
-          </label>
-          <label class="field">
-            <span>Enviar por</span>
-            <select value="download">
-              {TRANSPORTS.map((t) => (
-                <option key={t.id} value={t.id} disabled={!t.available()}>
-                  {t.name}
-                  {t.available() ? '' : ' — pendiente'}
-                </option>
-              ))}
-            </select>
-          </label>
-          {raw.mode === 'nativo' && (cfg.rotation === 90 || cfg.rotation === 270) && (
-            <p class="muted small">Con rotación 90°/270° se usa automáticamente el modo imagen.</p>
-          )}
-        </div>
+      {isRaw && (
+        <RawPanel lang={driverId} cfg={cfg} setCfg={setCfg} busy={busy} run={run} onMessage={(text) => setMsg({ kind: 'ok', text })} />
       )}
 
       <div class="print-box">
@@ -179,7 +150,7 @@ export function PrintStep({ jobs, signature, cfg, setCfg, driverId, setDriverId,
           </button>
           {!finished && next ? (
             <button class="btn btn-primary btn-xl" type="button" disabled={busy} onClick={printBatch}>
-              {ICONS[driverId]} {driverId === 'simulator' ? 'Simular' : driverId === 'browser' ? 'Imprimir' : 'Generar'} etiquetas {next.start}–{next.end}
+              {ICONS[driverId]} {driverId === 'simulator' ? 'Simular' : driverId === 'browser' || sends ? 'Imprimir' : 'Generar'} etiquetas {next.start}–{next.end}
               {all.length > 1 && <small class="btn-sub">quedan {all.length} lotes</small>}
             </button>
           ) : (

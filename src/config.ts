@@ -87,6 +87,17 @@ export interface LabelConfig {
     darkness: number; // 0–30 (ZPL) / 0–15 (TSPL)
     speed: number; // pulgadas/segundo
     media: 'termica_directa' | 'transferencia';
+    /** Cómo llegan los comandos a la impresora. */
+    transport: 'download' | 'helper' | 'serial';
+    /** Dirección del ayudante local de Windows. */
+    helperUrl: string;
+    /** Impresora de Windows a la que el ayudante envía en modo RAW. */
+    printerName: string;
+    /** IP[:puerto] de una impresora de red (si se llena, se usa en vez de printerName). */
+    netHost: string;
+    serialBaud: number;
+    /** TSPL: invertir los bits de BITMAP si la impresora sale en negativo. */
+    tsplInvert: boolean;
   };
 }
 
@@ -149,6 +160,12 @@ export const DEFAULT_CONFIG: LabelConfig = {
     darkness: 15,
     speed: 3,
     media: 'termica_directa',
+    transport: 'download',
+    helperUrl: 'http://localhost:9310',
+    printerName: '',
+    netHost: '',
+    serialBaud: 9600,
+    tsplInvert: false,
   },
 };
 

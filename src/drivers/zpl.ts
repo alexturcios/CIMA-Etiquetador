@@ -7,7 +7,7 @@ import { labelDots, moduleDots, type LabelConfig } from '../config';
 import { packRows, type Bitmap } from '../lib/bitmap';
 import type { LabelJob } from '../lib/labels';
 import { canvasMeasure, layoutLabel, renderForPrinter, type FontMeasure, type LabelData } from '../lib/render';
-import { DownloadTransport, type PrintTransport } from './transport';
+import { transportFor } from './transport';
 import { timestamp, yieldToUi, type PrintDriver, type PrintOptions } from './types';
 
 // ---------------------------------------------------------------- compresión ZPL (ACS)
@@ -166,8 +166,7 @@ export function groupConsecutive(labels: LabelJob[]): { job: LabelJob; copies: n
 export class ZplDriver implements PrintDriver {
   id = 'zpl' as const;
   name = 'ZPL (Zebra)';
-  description = 'Genera comandos ZPL (^XA…^XZ). Por ahora se descarga como .zpl para enviarlo a la impresora.';
-  constructor(public transport: PrintTransport = new DownloadTransport()) {}
+  description = 'Comandos ZPL (^XA…^XZ) para Zebra y compatibles. Se envían con el ayudante, por puerto serie o se descargan.';
 
   build(labels: LabelJob[], cfg: LabelConfig): string {
     const m = canvasMeasure();
@@ -189,6 +188,6 @@ export class ZplDriver implements PrintDriver {
     }
     opts.onProgress?.(groups.length, groups.length);
     const bytes = new TextEncoder().encode(parts.join('\n') + '\n');
-    await this.transport.send(bytes, `${opts.fileBase ?? 'etiquetas'}_${timestamp()}.zpl`);
+    opts.onResult?.(await transportFor(cfg).send(bytes, `${opts.fileBase ?? 'etiquetas'}_${timestamp()}.zpl`));
   }
 }

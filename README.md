@@ -24,9 +24,25 @@ Aplicación web para imprimir etiquetas de precio desde un Excel. Todo se proces
 | **PDF** | Probar en impresora de oficina (imprimir al **100 % / Tamaño real**) y archivar. |
 | **Simulador** | Ver en pantalla los puntos exactos que quemará el cabezal (1 bit, 203/300 dpi, rotación). |
 | **ZPL (Zebra)** | Descarga `.zpl`. Modo *imagen* (idéntico al simulador) o *nativo* (texto y código de la impresora). |
-| **TSPL (TSC / Xprinter)** | Descarga `.prn` con `SIZE 80 mm,30 mm … PRINT`. Mismos modos. |
+| **TSPL (Rongta / TSC / Xprinter)** | Comandos `SIZE … PRINT`. Mismos modos. **Es el lenguaje de la Rongta RP310.** |
 
-El envío directo (USB/serie/servicio local) está preparado como interfaz `transport` y se activará cuando se conozca el modelo de impresora.
+### Enviar ZPL/TSPL directo a la impresora
+
+En el paso 3, al elegir ZPL o TSPL, el campo **Enviar a la impresora** ofrece:
+
+- **Enviar con el ayudante (Windows)** — recomendado para impresoras USB como la Rongta RP310.
+  1. Desde ese mismo panel descargue `Iniciar-Ayudante.bat` y `ayudante-impresora.ps1` en la **misma carpeta** (por ejemplo `Documentos\Ayudante CIMA`).
+  2. Doble clic en `Iniciar-Ayudante.bat` (si Windows avisa: *Más información → Ejecutar de todas formas*). Deje esa ventana abierta mientras imprime. No requiere instalar nada ni permisos de administrador.
+  3. En la app pulse **Comprobar** (si el navegador pide acceso a la red local, **Permitir**) y elija la impresora de Windows. El ayudante envía los comandos tal cual (RAW) a la cola de esa impresora; para una impresora de red se puede escribir su IP (puerto 9100).
+  4. Para que arranque solo con Windows: `Win + R` → `shell:startup` → copie ahí un acceso directo a `Iniciar-Ayudante.bat`.
+- **Puerto serie / Bluetooth (Web Serial)** — Chrome/Edge, para impresoras que aparecen como puerto COM.
+- **Descargar archivo** — guarda el `.zpl`/`.prn`.
+
+Herramientas para pruebas en vivo: **Calibrar sensor de etiquetas** (TSPL `GAPDETECT` / ZPL `~JC`), **Imprimir página de configuración** y **Avanzar una etiqueta**.
+
+> El ayudante sólo acepta peticiones de este sitio (`alexturcios.github.io`, `etiquetas.supercima.com`), de `localhost` y del archivo offline. El archivo offline no incluye los archivos del ayudante: descárguelos desde el sitio.
+
+**Orientación:** si el rollo sale con el lado de 30 mm a lo ancho del cabezal (etiquetas una tras otra a lo largo de 80 mm), ponga **Rotación 90°** en Ajustes para ZPL/TSPL; si sale de cabeza, 270°. Si la imagen sale en negativo (fondo negro), marque *Invertir imagen* en el panel TSPL.
 
 ### Hoja de calibración (sin rollo)
 

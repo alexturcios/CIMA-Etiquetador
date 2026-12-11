@@ -6,6 +6,8 @@ export interface PrintOptions {
   onProgress?: (done: number, total: number) => void;
   /** Nombre base para archivos descargados. */
   fileBase?: string;
+  /** Mensaje del transporte al terminar (p.ej. "Enviado a Rongta RP310"). */
+  onResult?: (msg: string) => void;
 }
 
 /** Interfaz común de todos los "drivers" de impresión. */

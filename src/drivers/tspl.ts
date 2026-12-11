@@ -9,7 +9,7 @@ import { moduleDots, type LabelConfig } from '../config';
 import { packRows } from '../lib/bitmap';
 import type { LabelJob } from '../lib/labels';
 import { canvasMeasure, layoutLabel, renderForPrinter, type FontMeasure, type LabelData } from '../lib/render';
-import { DownloadTransport, type PrintTransport } from './transport';
+import { transportFor } from './transport';
 import { timestamp, yieldToUi, type PrintDriver, type PrintOptions } from './types';
 import { groupConsecutive } from './zpl';
 
@@ -25,7 +25,7 @@ export function cp1252(s: string): Uint8Array {
 
 const q = (s: string) => '"' + s.replace(/"/g, '\\["]') + '"';
 
-function setup(cfg: LabelConfig): string[] {
+export function setup(cfg: LabelConfig): string[] {
   const rot90 = cfg.rotation === 90 || cfg.rotation === 270;
   const w = rot90 ? cfg.heightMm : cfg.widthMm;
   const h = rot90 ? cfg.widthMm : cfg.heightMm;
@@ -48,7 +48,8 @@ export function tsplLabel(data: LabelData, cfg: LabelConfig, measure: FontMeasur
   const nativeOk = cfg.raw.mode === 'nativo' && (cfg.rotation === 0 || cfg.rotation === 180);
   if (!nativeOk) {
     const bm = renderForPrinter(data, cfg);
-    const { bytesPerRow, bytes } = packRows(bm, false);
+    // TSPL: bit 0 = punto negro (tsplInvert lo invierte si la impresora imprime en negativo)
+    const { bytesPerRow, bytes } = packRows(bm, cfg.raw.tsplInvert);
     parts.push(`BITMAP 0,0,${bytesPerRow},${bm.h},0,`, bytes, '\r\n');
   } else {
     if (cfg.rotation === 180) parts.push('DIRECTION 1,0\r\n');
@@ -102,15 +103,14 @@ export function tsplBytes(labels: LabelJob[], cfg: LabelConfig, measure: FontMea
 
 export class TsplDriver implements PrintDriver {
   id = 'tspl' as const;
-  name = 'TSPL (TSC / Xprinter)';
-  description = 'Genera comandos TSPL (SIZE 80 mm,30 mm … PRINT). Por ahora se descarga como .prn.';
-  constructor(public transport: PrintTransport = new DownloadTransport()) {}
+  name = 'TSPL (Rongta / TSC / Xprinter)';
+  description = 'Comandos TSPL (SIZE … PRINT) para Rongta, TSC, Xprinter y similares. Se envían con el ayudante, por puerto serie o se descargan.';
 
   async render(labels: LabelJob[], cfg: LabelConfig, opts: PrintOptions = {}): Promise<void> {
     opts.onProgress?.(0, labels.length);
     await yieldToUi();
     const bytes = tsplBytes(labels, cfg);
     opts.onProgress?.(labels.length, labels.length);
-    await this.transport.send(bytes, `${opts.fileBase ?? 'etiquetas'}_${timestamp()}.prn`);
+    opts.onResult?.(await transportFor(cfg).send(bytes, `${opts.fileBase ?? 'etiquetas'}_${timestamp()}.prn`));
   }
 }
