@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { dotsPerMm, type LabelConfig } from '../config';
 import { bitmapToImageData } from '../lib/bitmap';
+import { renderOffer } from '../lib/offer';
 import { renderLabel, type LabelData } from '../lib/render';
 
 interface Props {
@@ -36,6 +37,15 @@ export function LabelPreview({ data, cfg, lazy = false, zoom = 1, onWarnings }: 
   useEffect(() => {
     if (!visible || !ref.current) return;
     try {
+      if (data.offer) {
+        const r = renderOffer(data, cfg);
+        const c = ref.current;
+        c.width = r.canvas.width;
+        c.height = r.canvas.height;
+        c.getContext('2d')!.drawImage(r.canvas as CanvasImageSource, 0, 0);
+        onWarnings?.(r.warnings);
+        return;
+      }
       const { bitmap, layout } = renderLabel(data, cfg);
       const c = ref.current;
       c.width = bitmap.w;

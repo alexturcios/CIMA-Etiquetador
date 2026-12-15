@@ -1,10 +1,15 @@
 /** De productos validados a etiquetas a imprimir. */
+import { parsePrice } from './price';
 import type { LabelData } from './render';
 import type { Product } from './validate';
 
 export interface Selection {
   selected: boolean;
   qty: number;
+  /** Diseño de oferta a color. */
+  offer?: boolean;
+  /** Precio anterior (texto como se escribió), opcional. */
+  before?: string;
 }
 
 export interface LabelJob {
@@ -14,9 +19,11 @@ export interface LabelJob {
   data: LabelData;
 }
 
-export function toLabelData(p: Product): LabelData {
+export function toLabelData(p: Product, s?: Selection): LabelData {
   const c = p.code;
+  const before = s?.offer && s.before ? parsePrice(s.before).value : null;
   return {
+    ...(s?.offer ? { offer: before && before > (p.price ?? 0) ? { before } : {} } : {}),
     name: p.name,
     price: p.price ?? 0,
     unit: p.unit,
@@ -36,7 +43,7 @@ export function expandJobs(products: Product[], sel: Record<string, Selection>):
   for (const p of products) {
     const s = sel[p.id];
     if (!s?.selected || p.hasError) continue;
-    const data = toLabelData(p);
+    const data = toLabelData(p, s);
     for (let i = 0; i < s.qty; i++) jobs.push({ n: jobs.length + 1, productId: p.id, data });
   }
   return jobs;

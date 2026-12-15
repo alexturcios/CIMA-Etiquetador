@@ -155,12 +155,13 @@ interface CardProps {
 function ProductCard({ product: x, sel, cfg, onSel, onEdit }: CardProps) {
   const [editing, setEditing] = useState(false);
   const [layoutWarn, setLayoutWarn] = useState<string[]>([]);
-  const data = useMemo(() => toLabelData(x), [x.name, x.price, x.unit, x.code.code, x.code.kind, x.code.symbology]);
+  const data = useMemo(() => toLabelData(x, sel), [x.name, x.price, x.unit, x.code.code, x.code.kind, x.code.symbology, sel?.offer, sel?.before]);
+  const offer = !!sel?.offer;
   const selected = !!sel?.selected && !x.hasError;
   const cls = x.hasError ? 'card has-error' : x.issues.length ? 'card has-warn' : 'card';
 
   return (
-    <div class={`${cls} ${selected ? 'selected' : ''}`}>
+    <div class={`${cls} ${selected ? 'selected' : ''} ${offer ? 'is-offer' : ''}`}>
       <div class="card-top">
         <label class="check">
           <input
@@ -214,6 +215,29 @@ function ProductCard({ product: x, sel, cfg, onSel, onEdit }: CardProps) {
             </li>
           ))}
         </ul>
+      )}
+      {x.price !== null && x.name && (
+        <div class="offer-row">
+          <button
+            type="button"
+            class={`btn btn-small offer-btn ${offer ? 'on' : ''}`}
+            onClick={() => onSel([x.id], { offer: !offer, ...(!offer && !x.hasError ? { selected: true } : {}) })}
+          >
+            {offer ? '↩ Volver a etiqueta normal' : '✨ Convertir en oferta'}
+          </button>
+          {offer && (
+            <label class="field-inline">
+              Antes
+              <input
+                class="before-input"
+                inputMode="decimal"
+                placeholder="opcional"
+                value={sel?.before ?? ''}
+                onChange={(e) => onSel([x.id], { before: (e.target as HTMLInputElement).value })}
+              />
+            </label>
+          )}
+        </div>
       )}
       <div class="card-foot">
         <span class="code-text">{x.code.code || '—'}</span>

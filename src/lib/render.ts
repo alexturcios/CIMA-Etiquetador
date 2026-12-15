@@ -17,6 +17,8 @@ export interface LabelData {
   barcode?: { symbology: Symbology; code: string };
   /** Código interno a mostrar como texto cuando no hay código de barras. */
   internalCode?: string;
+  /** Si existe, se imprime el diseño de oferta a color. */
+  offer?: { before?: number };
 }
 
 /** Mide el ancho de `text` con la fuente CSS `font` (en puntos). */

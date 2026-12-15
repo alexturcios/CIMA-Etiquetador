@@ -84,6 +84,14 @@ export interface LabelConfig {
   prefix2: Prefix2Mode;
 
   /** Opciones para lenguajes de impresora. */
+  /** Etiqueta de oferta a color. */
+  offer: {
+    /** Texto de la etiqueta verde (p.ej. OFERTA). */
+    headline: string;
+    /** Vigencia que se imprime en todas las ofertas (p.ej. "Válido hasta el 31/12"). */
+    validText: string;
+    barHeightMm: number;
+  };
   /** Hoja de etiquetas para impresora de tinta/láser (Avery 5160 y similares). */
   sheet: {
     name: string;
@@ -198,6 +206,8 @@ export const ROLL_CONFIG: LabelConfig = {
   },
 
   prefix2: 'corregir',
+
+  offer: { headline: 'OFERTA', validText: '', barHeightMm: 8 },
 
   sheet: AVERY_5160,
 

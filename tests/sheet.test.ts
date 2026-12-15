@@ -38,3 +38,15 @@ describe('Avery 5160', () => {
     expect(capacity(1, 1, 30)).toBe(30);
   });
 });
+
+describe('ofertas', () => {
+  it('la selección convierte la etiqueta en oferta, con precio anterior sólo si es mayor', async () => {
+    const { toLabelData } = await import('../src/lib/labels');
+    const p = { name: 'X', price: 33.9, unit: '', code: { kind: 'barcode', symbology: 'ean13', code: '7422110101331' } } as never;
+    expect(toLabelData(p).offer).toBeUndefined();
+    expect(toLabelData(p, { selected: true, qty: 1, offer: true }).offer).toEqual({});
+    expect(toLabelData(p, { selected: true, qty: 1, offer: true, before: 'L 39.90' }).offer).toEqual({ before: 39.9 });
+    expect(toLabelData(p, { selected: true, qty: 1, offer: true, before: '20' }).offer).toEqual({});
+    expect(toLabelData(p, { selected: true, qty: 1, offer: false, before: '39.90' }).offer).toBeUndefined();
+  });
+});

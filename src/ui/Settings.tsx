@@ -18,6 +18,14 @@ interface Field {
 
 const SECTIONS: { title: string; fields: Field[] }[] = [
   {
+    title: 'Etiquetas de oferta',
+    fields: [
+      { path: 'offer.headline', label: 'Texto de la etiqueta verde', kind: 'text', help: 'Ej.: OFERTA, PROMO, LIQUIDACIÓN' },
+      { path: 'offer.validText', label: 'Vigencia (se imprime en todas las ofertas)', kind: 'text', help: 'Ej.: Válido hasta el 31/12/2026. Vacío = no se imprime' },
+      { path: 'offer.barHeightMm', label: 'Altura de barras en ofertas', unit: 'mm', step: 0.5 },
+    ],
+  },
+  {
     title: 'Hoja de etiquetas',
     fields: [
       { path: 'sheet.offsetXmm', label: 'Corrección horizontal de la impresora', unit: 'mm', step: 0.25, help: 'Positivo = a la derecha' },

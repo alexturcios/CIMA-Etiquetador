@@ -7,6 +7,7 @@
 import { dotsPerMm, type LabelConfig } from '../config';
 import { bitmapToCanvas, bitmapToPngUrl, encodePng1bit } from '../lib/bitmap';
 import type { LabelJob } from '../lib/labels';
+import { offerPngBlob, offerPngDataUrl } from '../lib/offer';
 import { renderLabel } from '../lib/render';
 import { paginate, perSheet, slotPos } from '../lib/sheet';
 import { printHtmlPages } from './browser';
@@ -58,7 +59,9 @@ export async function printSheets(labels: LabelJob[], cfg: LabelConfig, opts: Sh
   const s = cfg.sheet;
   const urls: string[] = [];
   const imgs = await prepare(labels, cfg, opts, async (job) => {
-    const url = await bitmapToPngUrl(renderLabel(job.data, cfg).bitmap, cfg.dpi);
+    const url = job.data.offer
+      ? URL.createObjectURL(await offerPngBlob(job.data, cfg))
+      : await bitmapToPngUrl(renderLabel(job.data, cfg).bitmap, cfg.dpi);
     urls.push(url);
     return url;
   });
@@ -114,8 +117,12 @@ export async function pdfSheets(labels: LabelJob[], cfg: LabelConfig, opts: Shee
   // PNG de 1 bit (mucho más liviano); si jsPDF no lo acepta, PNG normal desde canvas
   let oneBit = true;
   const imgs = await prepare(labels, cfg, opts, async (job) => {
+    if (job.data.offer) {
+      const color = await offerPngDataUrl(job.data, cfg);
+      return { png1: null, canvas: () => color };
+    }
     const bm = renderLabel(job.data, cfg).bitmap;
-    return { png1: await encodePng1bit(bm, cfg.dpi), canvas: () => bitmapToCanvas(bm).toDataURL('image/png') };
+    return { png1: await encodePng1bit(bm, cfg.dpi) as Uint8Array | null, canvas: () => bitmapToCanvas(bm).toDataURL('image/png') };
   });
   const pages = paginate(labels, opts.start ?? 1, perSheet(cfg));
   pages.forEach((page, pi) => {
@@ -135,14 +142,14 @@ export async function pdfSheets(labels: LabelJob[], cfg: LabelConfig, opts: Shee
       const p = slotPos(cfg, i + 1);
       if (job) {
         const im = imgs.get(job.productId)!;
-        if (oneBit) {
+        if (oneBit && im.data.png1) {
           try {
             doc.addImage(im.data.png1, 'PNG', p.x, p.y, im.w, im.h, im.key, 'FAST');
           } catch {
             oneBit = false;
           }
         }
-        if (!oneBit) doc.addImage(im.data.canvas(), 'PNG', p.x, p.y, im.w, im.h, `${im.key}_c`, 'FAST');
+        if (!oneBit || !im.data.png1) doc.addImage(im.data.canvas(), 'PNG', p.x, p.y, im.w, im.h, `${im.key}_c`, 'FAST');
       } else if (opts.test) {
         doc.setFontSize(14);
         doc.setTextColor(150);
