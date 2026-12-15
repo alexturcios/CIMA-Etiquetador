@@ -21,7 +21,7 @@ const SECTIONS: { title: string; fields: Field[] }[] = [
     title: 'Etiquetas de oferta',
     fields: [
       { path: 'offer.headline', label: 'Texto de la etiqueta verde', kind: 'text', help: 'Ej.: OFERTA, PROMO, LIQUIDACIÓN' },
-      { path: 'offer.validText', label: 'Vigencia (se imprime en todas las ofertas)', kind: 'text', help: 'Ej.: Válido hasta el 31/12/2026. Vacío = no se imprime' },
+      { path: 'offer.expiry', label: 'Fecha de vencimiento por defecto', kind: 'text', help: 'Se imprime "Oferta Exp. el …". Ej.: 31/12/2026. Vacío = no se imprime. Cada producto puede tener su propia fecha.' },
       { path: 'offer.barHeightMm', label: 'Altura de barras en ofertas', unit: 'mm', step: 0.5 },
     ],
   },

@@ -198,3 +198,4 @@ legend { font-weight: 700; padding: 0 6px; }
 .offer-btn.on { background: #fff; border-color: var(--line); font-weight: 600; }
 .card.is-offer { box-shadow: 0 0 0 2px #FFC51B inset; }
 .before-input { width: 90px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; font-size: .95rem; margin-left: 6px; }
+.expiry-input { width: 110px; }

@@ -10,6 +10,8 @@ export interface Selection {
   offer?: boolean;
   /** Precio anterior (texto como se escribió), opcional. */
   before?: string;
+  /** Fecha de vencimiento de la oferta (texto libre), opcional. */
+  expiry?: string;
 }
 
 export interface LabelJob {
@@ -23,7 +25,9 @@ export function toLabelData(p: Product, s?: Selection): LabelData {
   const c = p.code;
   const before = s?.offer && s.before ? parsePrice(s.before).value : null;
   return {
-    ...(s?.offer ? { offer: before && before > (p.price ?? 0) ? { before } : {} } : {}),
+    ...(s?.offer
+      ? { offer: { ...(before && before > (p.price ?? 0) ? { before } : {}), ...(s.expiry?.trim() ? { expiry: s.expiry.trim() } : {}) } }
+      : {}),
     name: p.name,
     price: p.price ?? 0,
     unit: p.unit,

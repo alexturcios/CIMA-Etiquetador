@@ -48,5 +48,6 @@ describe('ofertas', () => {
     expect(toLabelData(p, { selected: true, qty: 1, offer: true, before: 'L 39.90' }).offer).toEqual({ before: 39.9 });
     expect(toLabelData(p, { selected: true, qty: 1, offer: true, before: '20' }).offer).toEqual({});
     expect(toLabelData(p, { selected: true, qty: 1, offer: false, before: '39.90' }).offer).toBeUndefined();
+    expect(toLabelData(p, { selected: true, qty: 1, offer: true, expiry: ' 31/12 ' }).offer).toEqual({ expiry: '31/12' });
   });
 });

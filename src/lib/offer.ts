@@ -189,7 +189,8 @@ export function drawOffer(ctx: Ctx2D, data: LabelData, cfg: LabelConfig): string
   // ---- Bloque del precio
   const right = W - M;
   const before = data.offer?.before;
-  const footer = [data.unit ? `por ${data.unit}` : '', o.validText.trim()].filter(Boolean).join(' · ');
+  const expiry = (data.offer?.expiry ?? o.expiry).trim();
+  const footer = [data.unit ? `por ${data.unit}` : '', expiry ? `Oferta Exp. el ${expiry}` : ''].filter(Boolean).join(' · ');
   const footSize = mm(1.75);
   const beforeSize = mm(2.0);
   const boxTop = before ? mm(13.0) : mm(11.2);

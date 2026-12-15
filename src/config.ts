@@ -88,8 +88,8 @@ export interface LabelConfig {
   offer: {
     /** Texto de la etiqueta verde (p.ej. OFERTA). */
     headline: string;
-    /** Vigencia que se imprime en todas las ofertas (p.ej. "Válido hasta el 31/12"). */
-    validText: string;
+    /** Fecha de vencimiento por defecto (texto libre); se imprime "Oferta Exp. el …". */
+    expiry: string;
     barHeightMm: number;
   };
   /** Hoja de etiquetas para impresora de tinta/láser (Avery 5160 y similares). */
@@ -207,7 +207,7 @@ export const ROLL_CONFIG: LabelConfig = {
 
   prefix2: 'corregir',
 
-  offer: { headline: 'OFERTA', validText: '', barHeightMm: 8 },
+  offer: { headline: 'OFERTA', expiry: '', barHeightMm: 8 },
 
   sheet: AVERY_5160,
 

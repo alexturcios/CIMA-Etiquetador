@@ -155,7 +155,7 @@ interface CardProps {
 function ProductCard({ product: x, sel, cfg, onSel, onEdit }: CardProps) {
   const [editing, setEditing] = useState(false);
   const [layoutWarn, setLayoutWarn] = useState<string[]>([]);
-  const data = useMemo(() => toLabelData(x, sel), [x.name, x.price, x.unit, x.code.code, x.code.kind, x.code.symbology, sel?.offer, sel?.before]);
+  const data = useMemo(() => toLabelData(x, sel), [x.name, x.price, x.unit, x.code.code, x.code.kind, x.code.symbology, sel?.offer, sel?.before, sel?.expiry]);
   const offer = !!sel?.offer;
   const selected = !!sel?.selected && !x.hasError;
   const cls = x.hasError ? 'card has-error' : x.issues.length ? 'card has-warn' : 'card';
@@ -234,6 +234,18 @@ function ProductCard({ product: x, sel, cfg, onSel, onEdit }: CardProps) {
                 placeholder="opcional"
                 value={sel?.before ?? ''}
                 onChange={(e) => onSel([x.id], { before: (e.target as HTMLInputElement).value })}
+              />
+            </label>
+          )}
+          {offer && (
+            <label class="field-inline">
+              Exp. el
+              <input
+                class="before-input expiry-input"
+                placeholder={cfg.offer.expiry || 'opcional'}
+                title="Fecha de vencimiento de la oferta (texto libre). Vacío = usa la de Ajustes."
+                value={sel?.expiry ?? ''}
+                onChange={(e) => onSel([x.id], { expiry: (e.target as HTMLInputElement).value })}
               />
             </label>
           )}
