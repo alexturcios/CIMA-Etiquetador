@@ -20,7 +20,7 @@ export interface LabelConfig {
   /** Margen de seguridad en los 4 lados. */
   marginMm: number;
   /** Resolución del cabezal: 203 (8 puntos/mm) o 300 (12 puntos/mm). */
-  dpi: 203 | 300;
+  dpi: 203 | 300 | 600;
   /** Ancho del módulo (barra más delgada) en puntos. 0 = automático (3 @203, 4 @300). */
   moduleDots: number;
   /** Rotación de la salida, por si la impresora alimenta el lado corto primero. */
@@ -84,6 +84,26 @@ export interface LabelConfig {
   prefix2: Prefix2Mode;
 
   /** Opciones para lenguajes de impresora. */
+  /** Hoja de etiquetas para impresora de tinta/láser (Avery 5160 y similares). */
+  sheet: {
+    name: string;
+    paperWMm: number;
+    paperHMm: number;
+    cols: number;
+    rows: number;
+    /** Borde superior de la primera fila. */
+    marginTopMm: number;
+    /** Borde izquierdo de la primera columna. */
+    marginLeftMm: number;
+    /** Distancia entre el inicio de una columna y la siguiente. */
+    pitchXMm: number;
+    /** Distancia entre el inicio de una fila y la siguiente. */
+    pitchYMm: number;
+    cornerRadiusMm: number;
+    /** Corrección de la impresora (se mide con la hoja de prueba). */
+    offsetXmm: number;
+    offsetYmm: number;
+  };
   raw: {
     mode: 'bitmap' | 'nativo';
     darkness: number; // 0–30 (ZPL) / 0–15 (TSPL)
@@ -107,7 +127,24 @@ export interface LabelConfig {
 
 export const CONFIG_VERSION = 2;
 
-export const DEFAULT_CONFIG: LabelConfig = {
+/** Avery 5160 / Pres-a-ply 30600: Carta, 3 × 10 etiquetas de 2-5/8" × 1". */
+export const AVERY_5160: LabelConfig['sheet'] = {
+  name: 'Avery 5160 / Pres-a-ply 30600',
+  paperWMm: 215.9,
+  paperHMm: 279.4,
+  cols: 3,
+  rows: 10,
+  marginTopMm: 12.7, // 1/2"
+  marginLeftMm: 4.7625, // 3/16"
+  pitchXMm: 69.85, // 2-3/4" (etiqueta 2-5/8" + separación 1/8")
+  pitchYMm: 25.4, // 1"
+  cornerRadiusMm: 1.6,
+  offsetXmm: 0,
+  offsetYmm: 0,
+};
+
+/** Rollo térmico 80×40 mm (Rongta RP310). */
+export const ROLL_CONFIG: LabelConfig = {
   widthMm: 80,
   heightMm: 40,
   version: CONFIG_VERSION,
@@ -162,6 +199,8 @@ export const DEFAULT_CONFIG: LabelConfig = {
 
   prefix2: 'corregir',
 
+  sheet: AVERY_5160,
+
   raw: {
     mode: 'bitmap',
     darkness: 15,
@@ -179,12 +218,12 @@ export const DEFAULT_CONFIG: LabelConfig = {
 
 /** Puntos por milímetro reales del cabezal (203 dpi = 8 p/mm, 300 dpi = 12 p/mm). */
 export function dotsPerMm(cfg: Pick<LabelConfig, 'dpi'>): number {
-  return cfg.dpi === 300 ? 12 : 8;
+  return cfg.dpi === 600 ? 24 : cfg.dpi === 300 ? 12 : 8;
 }
 
 export function moduleDots(cfg: Pick<LabelConfig, 'dpi' | 'moduleDots'>): number {
   if (cfg.moduleDots > 0) return Math.round(cfg.moduleDots);
-  return cfg.dpi === 300 ? 4 : 3;
+  return cfg.dpi === 600 ? 8 : cfg.dpi === 300 ? 4 : 3;
 }
 
 /** Tamaño de la etiqueta (sin rotar) en puntos. */
@@ -225,3 +264,24 @@ function deepMerge(base: unknown, patch: unknown): unknown {
   }
   return out;
 }
+
+/**
+ * Valores por defecto de esta versión: etiqueta Avery 5160 (66.675 × 25.4 mm) en impresora de tinta.
+ * Se dibuja a 600 dpi (24 puntos/mm); módulo de 7 puntos = 0.29 mm (EAN al 88 %).
+ */
+export const DEFAULT_CONFIG: LabelConfig = mergeConfig(ROLL_CONFIG, {
+  version: CONFIG_VERSION,
+  widthMm: 66.675,
+  heightMm: 25.4,
+  dpi: 600,
+  moduleDots: 7,
+  rotation: 0,
+  offsetXmm: 0,
+  offsetYmm: 0,
+  marginMm: 1.5,
+  threshold: 140,
+  name: { xMm: 1.6, yMm: 1.4, maxLines: 2, maxSizeMm: 3.3, minSizeMm: 2.1, lineHeight: 1.05, minScaleX: 0.75 },
+  price: { maxSizeMm: 10, minSizeMm: 3.2, gapMm: 1.2, unitSizeMm: 2.1 },
+  barcode: { xMm: 1.5, bottomMm: 23.9, barHeightMm: 10.5, textSizeMm: 2.1, textGapMm: 0.2, guardExtendMm: 1 },
+  internalCode: { sizeMm: 2.4 },
+});

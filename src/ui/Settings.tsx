@@ -18,22 +18,33 @@ interface Field {
 
 const SECTIONS: { title: string; fields: Field[] }[] = [
   {
-    title: 'Impresora',
+    title: 'Hoja de etiquetas',
     fields: [
-      { path: 'dpi', label: 'Resolución', kind: 'select', options: [[203, '203 dpi (8 puntos/mm)'], [300, '300 dpi (12 puntos/mm)']] },
-      { path: 'moduleDots', label: 'Ancho de barra (módulo)', unit: 'puntos', step: 1, min: 0, max: 8, help: '0 = automático (3 a 203 dpi, 4 a 300 dpi)' },
-      { path: 'rotation', label: 'Rotación de salida', kind: 'select', options: [[0, '0°'], [90, '90°'], [180, '180°'], [270, '270°']], help: 'Si la impresora alimenta el lado corto primero' },
-      { path: 'offsetXmm', label: 'Corrimiento horizontal', unit: 'mm', step: 0.25 },
-      { path: 'offsetYmm', label: 'Corrimiento vertical', unit: 'mm', step: 0.25 },
+      { path: 'sheet.offsetXmm', label: 'Corrección horizontal de la impresora', unit: 'mm', step: 0.25, help: 'Positivo = a la derecha' },
+      { path: 'sheet.offsetYmm', label: 'Corrección vertical de la impresora', unit: 'mm', step: 0.25, help: 'Positivo = hacia abajo' },
+      { path: 'sheet.cols', label: 'Columnas', step: 1, min: 1, max: 10 },
+      { path: 'sheet.rows', label: 'Filas', step: 1, min: 1, max: 30 },
+      { path: 'sheet.marginTopMm', label: 'Margen superior (hasta la 1.ª fila)', unit: 'mm', step: 0.1 },
+      { path: 'sheet.marginLeftMm', label: 'Margen izquierdo (hasta la 1.ª columna)', unit: 'mm', step: 0.1 },
+      { path: 'sheet.pitchXMm', label: 'Paso horizontal (inicio a inicio)', unit: 'mm', step: 0.05 },
+      { path: 'sheet.pitchYMm', label: 'Paso vertical (inicio a inicio)', unit: 'mm', step: 0.05 },
+    ],
+  },
+  {
+    title: 'Impresión',
+    fields: [
+      { path: 'dpi', label: 'Resolución de dibujo', kind: 'select', options: [[600, '600 dpi (24 puntos/mm)'], [300, '300 dpi (12 puntos/mm)']] },
+      { path: 'moduleDots', label: 'Ancho de barra (módulo)', unit: 'puntos', step: 1, min: 0, max: 12, help: '0 = automático. A 600 dpi: 7 = 0.29 mm, 8 = 0.33 mm (100 %)' },
+      { path: 'offsetXmm', label: 'Mover contenido dentro de la etiqueta (horizontal)', unit: 'mm', step: 0.25 },
+      { path: 'offsetYmm', label: 'Mover contenido dentro de la etiqueta (vertical)', unit: 'mm', step: 0.25 },
       { path: 'threshold', label: 'Umbral de negro (1 bit)', step: 5, min: 40, max: 250, help: 'Más alto = texto más grueso' },
-      { path: 'gapMm', label: 'Separación entre etiquetas (gap)', unit: 'mm', step: 0.5, help: 'Sólo ZPL/TSPL' },
     ],
   },
   {
     title: 'Etiqueta',
     fields: [
-      { path: 'widthMm', label: 'Ancho', unit: 'mm', step: 1 },
-      { path: 'heightMm', label: 'Alto', unit: 'mm', step: 1 },
+      { path: 'widthMm', label: 'Ancho', unit: 'mm', step: 0.1 },
+      { path: 'heightMm', label: 'Alto', unit: 'mm', step: 0.1 },
       { path: 'marginMm', label: 'Margen', unit: 'mm', step: 0.25 },
       { path: 'fontFamily', label: 'Tipo de letra', kind: 'text' },
     ],

@@ -1,5 +1,15 @@
 # Etiquetas de precio (góndola 80 × 40 mm)
 
+> **Rama `hojas-avery-5160`:** esta versión imprime en **hojas Carta de 30 etiquetas** (Avery 5160 / Pres-a-ply 30600, 2-5/8" × 1" = 66.675 × 25.4 mm) con una impresora de tinta normal (Epson L4360). La impresión en rollo (Rongta) queda en `main`.
+>
+> **Cómo imprimir al tamaño exacto**
+> 1. Paso 3 → **🧪 Hoja de prueba** en papel normal. La regla de arriba debe medir **100 mm**.
+> 2. Ponga la hoja de prueba sobre una hoja de etiquetas a contraluz. Si los contornos quedan corridos, corrija con **Corrección de la impresora** (positivo = derecha/abajo) y repita.
+> 3. Diálogo del navegador: impresora Epson, papel **Carta**, márgenes **Ninguno**, escala **100 % / Predeterminada**, sin encabezados. En las preferencias de Epson: Carta, Papel normal, sin “Reducir/Ampliar” ni “Sin márgenes”. Si usa el PDF: **Tamaño real**.
+> 4. **Primera etiqueta libre**: toque en el mapa de la hoja la primera etiqueta disponible para reutilizar hojas a medio usar; la app recuerda dónde quedó.
+>
+> Geometría (⚙️ Ajustes → Hoja de etiquetas): margen superior 12.7 mm, izquierdo 4.7625 mm, paso horizontal 69.85 mm, vertical 25.4 mm, 3 × 10. La etiqueta se dibuja a 600 dpi con barras de 7 puntos (0.29 mm, EAN al 88 %).
+
 Tamaño por defecto 80 × 40 mm: el contenido ocupa 30 mm y el *Corrimiento vertical* (9.75 mm) lo baja al borde inferior. Si cambia el rollo, ajuste **Alto** y el corrimiento en ⚙️ Ajustes.
 
 Aplicación web para imprimir etiquetas de precio desde un Excel. Todo se procesa en el navegador: no hay servidor y los datos no salen de la computadora.

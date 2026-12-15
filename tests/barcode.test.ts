@@ -1,6 +1,6 @@
 import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CONFIG, type LabelConfig } from '../src/config';
+import { ROLL_CONFIG, type LabelConfig } from '../src/config';
 import { barcodeGeometry, totalModules } from '../src/lib/barcode';
 import { createBitmap, packRows, rotateBitmap } from '../src/lib/bitmap';
 import type { Symbology } from '../src/lib/gtin';
@@ -78,7 +78,7 @@ describe('layout de etiqueta', () => {
     const size = Number(/([\d.]+)px/.exec(font)![1]);
     return t.length * size * 0.6;
   };
-  const cfg: LabelConfig = structuredClone(DEFAULT_CONFIG);
+  const cfg: LabelConfig = structuredClone(ROLL_CONFIG);
 
   it('barras en puntos enteros, módulo de 3 puntos, dentro de la etiqueta y sin invadir el nombre', () => {
     const L = layoutLabel(

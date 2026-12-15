@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { DEFAULT_CONFIG, mergeConfig, type LabelConfig } from '../config';
-import type { DriverId } from '../drivers';
 import { setSimulatorView } from '../drivers/simulator';
 import { buildFixtureXlsx } from '../lib/fixtureBook';
 import { defaultSelection, expandJobs, toLabelData, type LabelJob, type Selection } from '../lib/labels';
@@ -21,7 +20,7 @@ import type { LabelData } from '../lib/render';
 import { load, save } from '../lib/storage';
 import { summarize, validateAll, type ProductEdit } from '../lib/validate';
 import { Mapping } from './Mapping';
-import { PrintStep } from './PrintStep';
+import { SheetPrintStep } from './SheetPrintStep';
 import { Review } from './Review';
 import { Settings } from './Settings';
 import { Simulator } from './Simulator';
@@ -52,9 +51,8 @@ const SAMPLE_LABEL: LabelData = {
 };
 
 export function App() {
-  const [cfg, setCfgState] = useState<LabelConfig>(() => mergeConfig(DEFAULT_CONFIG, load('config', null)));
+  const [cfg, setCfgState] = useState<LabelConfig>(() => mergeConfig(DEFAULT_CONFIG, load('config-hoja', null)));
   const [screenScale, setScreenScale] = useState<number>(() => load('escalaPantalla', 1));
-  const [driverId, setDriverIdState] = useState<DriverId>(() => load('driver', 'browser'));
   const [step, setStep] = useState<Step>('upload');
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [raws, setRaws] = useState<RawProduct[]>([]);
@@ -67,11 +65,7 @@ export function App() {
 
   const setCfg = (c: LabelConfig) => {
     setCfgState(c);
-    save('config', c);
-  };
-  const setDriverId = (d: DriverId) => {
-    setDriverIdState(d);
-    save('driver', d);
+    save('config-hoja', c);
   };
 
   useEffect(() => {
@@ -254,14 +248,12 @@ export function App() {
           </>
         )}
         {step === 'print' && (
-          <PrintStep
+          <SheetPrintStep
             key={signature}
             jobs={jobs}
             signature={signature}
             cfg={cfg}
             setCfg={setCfg}
-            driverId={driverId}
-            setDriverId={setDriverId}
             onBack={() => setStep('review')}
             onSettings={() => setShowSettings(true)}
           />
