@@ -199,3 +199,10 @@ legend { font-weight: 700; padding: 0 6px; }
 .card.is-offer { box-shadow: 0 0 0 2px #FFC51B inset; }
 .before-input { width: 90px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; font-size: .95rem; margin-left: 6px; }
 .expiry-input { width: 110px; }
+
+/* Imprimir aunque haya errores */
+.allow-errors { display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.allow-errors > div { flex: 1; min-width: 260px; }
+.allow-toggle { display: flex; align-items: center; gap: 8px; font-weight: 700; white-space: nowrap; cursor: pointer;
+  background: #fff; border: 1px solid currentColor; border-radius: 8px; padding: 8px 12px; }
+.allow-toggle input { width: 20px; height: 20px; }

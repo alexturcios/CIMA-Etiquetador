@@ -51,3 +51,18 @@ describe('ofertas', () => {
     expect(toLabelData(p, { selected: true, qty: 1, offer: true, expiry: ' 31/12 ' }).offer).toEqual({ expiry: '31/12' });
   });
 });
+
+describe('imprimir aunque haya errores', () => {
+  it('los productos con error sólo entran si se permite; sin precio queda en blanco', async () => {
+    const { expandJobs } = await import('../src/lib/labels');
+    const ok = { id: 'a', name: 'A', price: 10, unit: '', hasError: false, code: { kind: 'empty', code: '' } };
+    const bad = { id: 'b', name: 'B', price: null, unit: '', hasError: true, code: { kind: 'invalid', code: '7401006713309' } };
+    const sel = { a: { selected: true, qty: 1 }, b: { selected: true, qty: 2 } };
+    expect(expandJobs([ok, bad] as never, sel).length).toBe(1);
+    const jobs = expandJobs([ok, bad] as never, sel, true);
+    expect(jobs.length).toBe(3);
+    expect(jobs[1].data.noPrice).toBe(true);
+    expect(jobs[1].data.barcode).toBeUndefined();
+    expect(jobs[1].data.internalCode).toBe('7401006713309');
+  });
+});

@@ -16,6 +16,9 @@ interface Props {
   fileName: string;
   mappingText: string;
   totalLabels: number;
+  /** Permitir imprimir productos con errores (tal como están). */
+  allowErrors: boolean;
+  setAllowErrors: (v: boolean) => void;
   onSel: (ids: string[], patch: Partial<Selection>) => void;
   onEdit: (id: string, edit: ProductEdit) => void;
   onRemap: () => void;
@@ -49,8 +52,14 @@ export function Review(p: Props) {
     });
   }, [p.products, p.sel, q, filter]);
 
-  const selectedCount = p.products.filter((x) => p.sel[x.id]?.selected && !x.hasError).length;
-  const visibleIds = visible.filter((x) => !x.hasError).map((x) => x.id);
+  const blocked = (x: Product) => x.hasError && !p.allowErrors;
+  const selectedCount = p.products.filter((x) => p.sel[x.id]?.selected && !blocked(x)).length;
+  const visibleIds = visible.filter((x) => !blocked(x)).map((x) => x.id);
+  const toggleAllow = (v: boolean) => {
+    p.setAllowErrors(v);
+    // al activarlo, marcar los productos con errores para que se impriman
+    if (v) p.onSel(p.products.filter((x) => x.hasError).map((x) => x.id), { selected: true });
+  };
 
   return (
     <section class="step-panel">
@@ -102,10 +111,25 @@ export function Review(p: Props) {
         </button>
       </div>
 
-      {p.summary.errors > 0 && filter === 'errores' && (
-        <div class="alert alert-error">
-          {p.summary.errors} producto(s) tienen errores y <b>no se imprimirán</b> hasta corregirlos. Use “Corregir” en cada tarjeta o
-          arregle el Excel y vuelva a cargarlo.
+      {p.summary.errors > 0 && (
+        <div class={`alert ${p.allowErrors ? 'alert-warn' : 'alert-error'} allow-errors`}>
+          <div>
+            {p.allowErrors ? (
+              <>
+                <b>Se imprimirán también los {p.summary.errors} producto(s) con errores</b>, tal como están: sin precio → el espacio queda en
+                blanco; código inválido → sin barras (se imprime el número). Desmarque los que no quiera.
+              </>
+            ) : (
+              <>
+                {p.summary.errors} producto(s) tienen errores y <b>no se imprimirán</b> hasta corregirlos. Use “Corregir” en cada tarjeta, arregle
+                el Excel, o imprímalos de todos modos.
+              </>
+            )}
+          </div>
+          <label class="allow-toggle">
+            <input type="checkbox" checked={p.allowErrors} onChange={(e) => toggleAllow((e.target as HTMLInputElement).checked)} />
+            Imprimir aunque tengan errores
+          </label>
         </div>
       )}
 
@@ -113,7 +137,7 @@ export function Review(p: Props) {
 
       <div class="grid">
         {visible.slice(0, limit).map((x) => (
-          <ProductCard key={x.id} product={x} sel={p.sel[x.id]} cfg={p.cfg} onSel={p.onSel} onEdit={p.onEdit} />
+          <ProductCard key={x.id} product={x} sel={p.sel[x.id]} cfg={p.cfg} allowErrors={p.allowErrors} onSel={p.onSel} onEdit={p.onEdit} />
         ))}
       </div>
       {visible.length > limit && (
@@ -148,16 +172,19 @@ interface CardProps {
   product: Product;
   sel: Selection | undefined;
   cfg: LabelConfig;
+  allowErrors: boolean;
   onSel: (ids: string[], patch: Partial<Selection>) => void;
   onEdit: (id: string, edit: ProductEdit) => void;
 }
 
-function ProductCard({ product: x, sel, cfg, onSel, onEdit }: CardProps) {
+function ProductCard({ product: x, sel, cfg, allowErrors, onSel, onEdit }: CardProps) {
   const [editing, setEditing] = useState(false);
   const [layoutWarn, setLayoutWarn] = useState<string[]>([]);
   const data = useMemo(() => toLabelData(x, sel), [x.name, x.price, x.unit, x.code.code, x.code.kind, x.code.symbology, sel?.offer, sel?.before, sel?.expiry]);
   const offer = !!sel?.offer;
-  const selected = !!sel?.selected && !x.hasError;
+  const isBlocked = x.hasError && !allowErrors;
+  const selected = !!sel?.selected && !isBlocked;
+  const printable = (x.price !== null && !!x.name) || (allowErrors && (x.price !== null || !!x.name));
   const cls = x.hasError ? 'card has-error' : x.issues.length ? 'card has-warn' : 'card';
 
   return (
@@ -167,7 +194,7 @@ function ProductCard({ product: x, sel, cfg, onSel, onEdit }: CardProps) {
           <input
             type="checkbox"
             checked={selected}
-            disabled={x.hasError}
+            disabled={isBlocked}
             onChange={(e) => onSel([x.id], { selected: (e.target as HTMLInputElement).checked })}
           />
           <span>Fila {x.row}</span>
@@ -192,8 +219,8 @@ function ProductCard({ product: x, sel, cfg, onSel, onEdit }: CardProps) {
           </button>
         </label>
       </div>
-      <div class="preview-wrap" onClick={() => !x.hasError && onSel([x.id], { selected: !selected })}>
-        {x.price !== null && x.name ? (
+      <div class="preview-wrap" onClick={() => !isBlocked && onSel([x.id], { selected: !selected })}>
+        {printable ? (
           <LabelPreview data={data} cfg={cfg} lazy onWarnings={setLayoutWarn} />
         ) : (
           <div class="label-placeholder" style={{ width: `calc(${cfg.widthMm}mm * var(--screen-scale,1))`, height: `calc(${cfg.heightMm}mm * var(--screen-scale,1))` }}>
@@ -216,12 +243,12 @@ function ProductCard({ product: x, sel, cfg, onSel, onEdit }: CardProps) {
           ))}
         </ul>
       )}
-      {x.price !== null && x.name && (
+      {printable && (
         <div class="offer-row">
           <button
             type="button"
             class={`btn btn-small offer-btn ${offer ? 'on' : ''}`}
-            onClick={() => onSel([x.id], { offer: !offer, ...(!offer && !x.hasError ? { selected: true } : {}) })}
+            onClick={() => onSel([x.id], { offer: !offer, ...(!offer && !isBlocked ? { selected: true } : {}) })}
           >
             {offer ? '↩ Volver a etiqueta normal' : '✨ Convertir en oferta'}
           </button>

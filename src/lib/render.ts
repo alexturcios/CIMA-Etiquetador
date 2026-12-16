@@ -17,6 +17,8 @@ export interface LabelData {
   barcode?: { symbology: Symbology; code: string };
   /** Código interno a mostrar como texto cuando no hay código de barras. */
   internalCode?: string;
+  /** Sin precio (producto con error impreso de todos modos): se deja el espacio en blanco. */
+  noPrice?: boolean;
   /** Si existe, se imprime el diseño de oferta a color. */
   offer?: { before?: number; expiry?: string };
 }
@@ -48,6 +50,7 @@ export interface LabelLayout {
     parts?: { currency: string; int: string; dec: string; curSize: number; decSize: number; gap: number };
     font: (size: number) => string;
     unit?: { text: string; size: number; baseline: number; font: string };
+    hidden?: boolean;
   };
   barcode?: {
     geo: BarcodeGeometry;
@@ -194,7 +197,7 @@ export function layoutLabel(data: LabelData, cfg: LabelConfig, measure: FontMeas
       truncated: fit.truncated,
       font: nameFont(fit.size),
     },
-    price: { box, right, baseline, size, style: p.style, text, parts, font: priceFont, unit },
+    price: { box, right, baseline, size, style: p.style, text, parts, font: priceFont, unit, hidden: !!data.noPrice },
     barcode,
     internal,
     warnings,
@@ -226,7 +229,9 @@ export function drawLabel(ctx: Ctx2D, L: LabelLayout): void {
 
   // Precio
   const P = L.price;
-  if (P.style === 'superindice' && P.parts) {
+  if (P.hidden) {
+    // sin precio: espacio en blanco para escribirlo a mano
+  } else if (P.style === 'superindice' && P.parts) {
     const { currency, int, dec, curSize, decSize, gap } = P.parts;
     const capTop = P.baseline - P.size * CAP;
     ctx.textAlign = 'right';

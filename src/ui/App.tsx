@@ -53,6 +53,11 @@ const SAMPLE_LABEL: LabelData = {
 export function App() {
   const [cfg, setCfgState] = useState<LabelConfig>(() => mergeConfig(DEFAULT_CONFIG, load('config-hoja', null)));
   const [screenScale, setScreenScale] = useState<number>(() => load('escalaPantalla', 1));
+  const [allowErrors, setAllowErrorsState] = useState<boolean>(() => load('permitirErrores', false));
+  const setAllowErrors = (v: boolean) => {
+    setAllowErrorsState(v);
+    save('permitirErrores', v);
+  };
   const [step, setStep] = useState<Step>('upload');
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [raws, setRaws] = useState<RawProduct[]>([]);
@@ -80,7 +85,7 @@ export function App() {
 
   const products = useMemo(() => validateAll(raws, edits, cfg.prefix2), [raws, edits, cfg.prefix2]);
   const summary = useMemo(() => summarize(products), [products]);
-  const jobs = useMemo(() => expandJobs(products, sel), [products, sel]);
+  const jobs = useMemo(() => expandJobs(products, sel, allowErrors), [products, sel, allowErrors]);
   const signature = useMemo(() => {
     // hash corto (djb2) de productos + cantidades → recordar el avance de impresión
     let h = 5381;
@@ -170,7 +175,7 @@ export function App() {
     setEdits(nextEdits);
     // Al corregir un error, seleccionar el producto automáticamente
     const p = validateAll(raws, nextEdits, cfg.prefix2).find((x) => x.id === id);
-    if (p) onSel([id], { selected: !p.hasError && (sel[id]?.qty ?? 1) > 0 });
+    if (p) onSel([id], { selected: (!p.hasError || allowErrors) && (sel[id]?.qty ?? 1) > 0 });
   };
 
   const mappingText = loaded
@@ -239,6 +244,8 @@ export function App() {
               fileName={loaded.fileName}
               mappingText={mappingText}
               totalLabels={jobs.length}
+              allowErrors={allowErrors}
+              setAllowErrors={setAllowErrors}
               onSel={onSel}
               onEdit={onEdit}
               onRemap={() => setStep('mapping')}

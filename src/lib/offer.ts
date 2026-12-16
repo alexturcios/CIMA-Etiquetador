@@ -231,7 +231,7 @@ export function drawOffer(ctx: Ctx2D, data: LabelData, cfg: LabelConfig): string
   ctx.fillStyle = BRAND.charcoal;
   ctx.font = priceFont(size);
   ctx.textAlign = 'center';
-  ctx.fillText(priceText, boxX + boxW / 2, boxTop + boxH / 2 + (size * CAP) / 2);
+  if (!data.noPrice) ctx.fillText(priceText, boxX + boxW / 2, boxTop + boxH / 2 + (size * CAP) / 2);
 
   // "Antes L 00.00" tachado
   if (before) {

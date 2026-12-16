@@ -30,6 +30,7 @@ export function toLabelData(p: Product, s?: Selection): LabelData {
       : {}),
     name: p.name,
     price: p.price ?? 0,
+    ...(p.price === null ? { noPrice: true } : {}),
     unit: p.unit,
     barcode: c.kind === 'barcode' && c.symbology ? { symbology: c.symbology, code: c.code } : undefined,
     internalCode: c.kind === 'internal' || c.kind === 'invalid' ? c.code : undefined,
@@ -41,12 +42,15 @@ export function defaultSelection(p: Product): Selection {
   return { selected: !p.hasError && p.qty > 0, qty: Math.max(1, p.qty) };
 }
 
-/** Expande la selección (en el orden de la lista) multiplicando por la cantidad de cada producto. */
-export function expandJobs(products: Product[], sel: Record<string, Selection>): LabelJob[] {
+/**
+ * Expande la selección (en el orden de la lista) multiplicando por la cantidad de cada producto.
+ * Con allowErrors, también se imprimen los productos con errores que estén marcados.
+ */
+export function expandJobs(products: Product[], sel: Record<string, Selection>, allowErrors = false): LabelJob[] {
   const jobs: LabelJob[] = [];
   for (const p of products) {
     const s = sel[p.id];
-    if (!s?.selected || p.hasError) continue;
+    if (!s?.selected || (p.hasError && !allowErrors)) continue;
     const data = toLabelData(p, s);
     for (let i = 0; i < s.qty; i++) jobs.push({ n: jobs.length + 1, productId: p.id, data });
   }
