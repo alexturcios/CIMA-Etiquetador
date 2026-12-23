@@ -28,7 +28,7 @@ describe('80×40 y cortador', () => {
   it('ajustes guardados antiguos pasan a 80×40 con corrimiento 9.75, sin perder lo demás', async () => {
     const { mergeConfig } = await import('../src/config');
     const c = mergeConfig(ROLL_CONFIG, { heightMm: 30, offsetYmm: 0, dpi: 300, rotation: 90 });
-    expect([c.heightMm, c.offsetYmm, c.dpi, c.rotation, c.version]).toEqual([40, 9.75, 300, 90, 2]);
+    expect([c.heightMm, c.offsetYmm, c.dpi, c.rotation, c.version]).toEqual([40, 9.75, 300, 90, 3]);
     // ya migrado: se respeta lo que elija el usuario
     expect(mergeConfig(ROLL_CONFIG, { version: 2, heightMm: 50, offsetYmm: 0 }).heightMm).toBe(50);
   });

@@ -155,6 +155,9 @@ const RULES: Record<FieldKey, FieldRule> = {
   },
 };
 
+/** Encabezados que se eligen siempre como código de barras por defecto (CodBarra). */
+const PREFERRED_CODE = ['codbarra', 'codbarras', 'codigobarra', 'codigobarras', 'codigodebarra', 'codigodebarras'];
+
 function headerScore(field: FieldKey, h: string): number {
   const n = normalizeHeader(h);
   if (!n) return 0;
@@ -224,8 +227,21 @@ export function detectColumns(table: SheetTable, headerRow = findHeaderRow(table
   const used = new Set<number>();
   let uncertain = false;
 
+  // Columna "CodBarra" (o equivalente): es la de código por defecto; el usuario puede cambiarla.
+  const preferred = headers.findIndex((h) => PREFERRED_CODE.includes(normalizeHeader(h)));
+  if (preferred >= 0) {
+    mapping.code = preferred;
+    used.add(preferred);
+    const { filled } = contentScore('code', body.map((r) => r[preferred] ?? null));
+    if (filled === 0 && body.length > 0) {
+      uncertain = true;
+      reasons.push(`La columna "${headers[preferred]}" está vacía: elija otra columna para el código de barras si hace falta.`);
+    }
+  }
+
   // Orden: código y precio primero (más específicos), luego nombre.
   for (const field of ['code', 'price', 'name', 'qty', 'unit'] as FieldKey[]) {
+    if (field === 'code' && preferred >= 0) continue;
     let best = -1;
     let bestScore = 0;
     let bestExact = false;

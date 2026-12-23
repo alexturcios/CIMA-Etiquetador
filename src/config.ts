@@ -133,7 +133,7 @@ export interface LabelConfig {
   };
 }
 
-export const CONFIG_VERSION = 2;
+export const CONFIG_VERSION = 3;
 
 /** Avery 5160 / Pres-a-ply 30600: Carta, 3 × 10 etiquetas de 2-5/8" × 1". */
 export const AVERY_5160: LabelConfig['sheet'] = {
@@ -148,7 +148,7 @@ export const AVERY_5160: LabelConfig['sheet'] = {
   pitchYMm: 25.4, // 1"
   cornerRadiusMm: 1.6,
   offsetXmm: 0,
-  offsetYmm: 0,
+  offsetYmm: 0.45, // la Epson L4360 imprime un poco alto: 0.45 mm hacia abajo
 };
 
 /** Rollo térmico 80×40 mm (Rongta RP310). */
@@ -255,6 +255,12 @@ export function mergeConfig(base: LabelConfig, patch: unknown): LabelConfig {
     if (v < 2) {
       delete p.heightMm;
       delete p.offsetYmm;
+    }
+    // v3: corrección vertical de la hoja por defecto 0.45 mm
+    if (v < 3 && p.sheet && typeof p.sheet === 'object') {
+      const sheet = { ...(p.sheet as Record<string, unknown>) };
+      delete sheet.offsetYmm;
+      p.sheet = sheet;
     }
     p.version = CONFIG_VERSION;
     patch = p;

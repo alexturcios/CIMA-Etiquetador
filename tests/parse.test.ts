@@ -125,7 +125,7 @@ describe('CSV', () => {
 });
 
 describe('detección de columnas', () => {
-  it('ignora columna de código de barras vacía y Cantidad2/PrecioVenta2 (formato del sistema POS)', () => {
+  it('CodBarra es la columna de código por defecto (con aviso si viene vacía); ignora Cantidad2/PrecioVenta2', () => {
     const aoa = [
       ['CodProducto', 'Descripcion', 'Costo', 'PrecioVenta', 'PrecioVenta2', 'Cantidad2', 'CodRapido', 'CodBarra', 'Unidad'],
       ['21', 'ACE XEDEX 1500 GRS', 50, 110, 0, 0, '', '', 'UNIDAD'],
@@ -135,12 +135,31 @@ describe('detección de columnas', () => {
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), 'Sheet');
     const { det, products } = load(XLSX.write(wb, { type: 'array', bookType: 'xlsx' }));
-    expect(det.headers[det.mapping.code]).toBe('CodProducto');
+    expect(det.headers[det.mapping.code]).toBe('CodBarra');
+    expect(det.uncertain).toBe(true);
+    expect(det.reasons.join(' ')).toContain('"CodBarra" está vacía');
     expect(det.headers[det.mapping.price]).toBe('PrecioVenta');
     expect(det.headers[det.mapping.name]).toBe('Descripcion');
     expect(det.mapping.qty).toBe(-1);
     expect(det.headers[det.mapping.unit]).toBe('Unidad');
     expect(products[2].unit).toBe('lb');
+  });
+
+  it('elige CodBarra aunque exista CodProducto, y el usuario puede cambiarla', () => {
+    const aoa = [
+      ['CodProducto', 'Descripcion', 'PrecioVenta', 'CodBarra'],
+      ['21', 'ACE XEDEX 1500 GRS', 110, '7411000329702'],
+      ['7429905700052', 'AZUCAR BLANCA', 47.95, '7429905700052'],
+    ];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), 'Sheet');
+    const [table] = readWorkbook(XLSX.write(wb, { type: 'array', bookType: 'xlsx' }), 'a.xlsx');
+    const det = detectColumns(table);
+    expect(det.headers[det.mapping.code]).toBe('CodBarra');
+    expect(det.uncertain).toBe(false);
+    expect(buildRawProducts(table, det)[0].codeText).toBe('7411000329702');
+    // el usuario elige CodProducto en "Cambiar columnas"
+    expect(buildRawProducts(table, { headerRow: det.headerRow, mapping: { ...det.mapping, code: 0 } })[0].codeText).toBe('21');
   });
 
   it('marca como incierto cuando no hay encabezados reconocibles', () => {
@@ -156,8 +175,19 @@ describe.skipIf(!existsSync(SAMPLE))('muestra real "Lista de Productos.xlsx"', (
   it('se lee completa sin errores de código', () => {
     const buf = readFileSync(SAMPLE);
     const { det, products } = load(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer);
-    expect(det.uncertain).toBe(false);
-    expect(det.headers[det.mapping.code]).toBe('CodProducto');
+    // CodBarra es el predeterminado; en esta exportación viene vacía → se avisa
+    expect(det.headers[det.mapping.code]).toBe('CodBarra');
+    expect(det.uncertain).toBe(true);
+    expect(products.length).toBe(76);
+  });
+
+  it('eligiendo CodProducto se lee sin errores de código', () => {
+    const buf = readFileSync(SAMPLE);
+    const ab = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer;
+    const [table] = readWorkbook(ab, 'Lista de Productos.xlsx');
+    const det = detectColumns(table);
+    const mapping = { ...det.mapping, code: det.headers.indexOf('CodProducto') };
+    const products = validateAll(buildRawProducts(table, { headerRow: det.headerRow, mapping }), {}, 'corregir');
     expect(products.length).toBe(76);
     expect(products.filter((p) => p.hasError)).toEqual([]);
     expect(products.filter((p) => p.code.kind === 'barcode').length).toBe(51);

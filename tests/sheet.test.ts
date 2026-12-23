@@ -5,18 +5,26 @@ import { capacity, paginate, sheetWarnings, slotPos } from '../src/lib/sheet';
 const cfg = DEFAULT_CONFIG;
 
 describe('Avery 5160', () => {
+  it('corrección vertical por defecto 0.45 mm hacia abajo (también en ajustes guardados antiguos)', () => {
+    expect(cfg.sheet.offsetYmm).toBe(0.45);
+    expect(slotPos(cfg, 1).y).toBeCloseTo(12.7 + 0.45, 6);
+    expect(mergeConfig(cfg, { version: 2, sheet: { offsetYmm: 0, offsetXmm: 0.3 } }).sheet).toMatchObject({ offsetYmm: 0.45, offsetXmm: 0.3 });
+    expect(mergeConfig(cfg, { version: 3, sheet: { offsetYmm: -0.2 } }).sheet.offsetYmm).toBe(-0.2);
+  });
+
   it('posiciones exactas de la plantilla', () => {
-    expect(slotPos(cfg, 1)).toEqual({ n: 1, x: 4.7625, y: 12.7 });
-    const p3 = slotPos(cfg, 3);
+    const c0 = mergeConfig(cfg, { version: 3, sheet: { offsetYmm: 0 } });
+    expect(slotPos(c0, 1)).toEqual({ n: 1, x: 4.7625, y: 12.7 });
+    const p3 = slotPos(c0, 3);
     expect(p3.x).toBeCloseTo(4.7625 + 2 * 69.85, 6);
-    const p30 = slotPos(cfg, 30);
+    const p30 = slotPos(c0, 30);
     expect(p30.x + cfg.widthMm).toBeCloseTo(215.9 - 4.7625, 6); // margen derecho 3/16"
     expect(p30.y + cfg.heightMm).toBeCloseTo(279.4 - 12.7, 6); // margen inferior 1/2"
     expect(sheetWarnings(cfg)).toEqual([]);
   });
 
   it('corrección de la impresora mueve todas las etiquetas', () => {
-    const c = mergeConfig(cfg, { sheet: { offsetXmm: 0.5, offsetYmm: -1 } });
+    const c = mergeConfig(cfg, { version: 3, sheet: { offsetXmm: 0.5, offsetYmm: -1 } });
     expect(slotPos(c, 1)).toEqual({ n: 1, x: 5.2625, y: 11.7 });
   });
 

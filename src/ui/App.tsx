@@ -99,7 +99,7 @@ export function App() {
   function applyMapping(l: Loaded, headerRow: number, mapping: ColMap) {
     const table = l.tables[l.sheet];
     const r = buildRawProducts(table, { headerRow, mapping });
-    save('mapeo', { sig: headerSignature(headersOf(table, headerRow)), headerRow, mapping } satisfies SavedMapping);
+    save('mapeo-v2', { sig: headerSignature(headersOf(table, headerRow)), headerRow, mapping } satisfies SavedMapping);
     setLoaded({ ...l, headerRow, mapping });
     setRaws(r);
     setEdits({});
@@ -116,7 +116,7 @@ export function App() {
     const det = detectColumns(table);
     const l: Loaded = { fileName, tables, sheet: idx, headerRow: det.headerRow, mapping: det.mapping, reasons: det.reasons };
     // ¿Mismo formato que la última vez? → usar el mapeo guardado sin preguntar
-    const saved = load<SavedMapping | null>('mapeo', null);
+    const saved = load<SavedMapping | null>('mapeo-v2', null);
     if (saved && saved.sig === headerSignature(headersOf(table, saved.headerRow))) {
       const ok = REQUIRED_FIELDS.every((f) => saved.mapping[f] >= 0);
       if (ok) return applyMapping(l, saved.headerRow, saved.mapping);
