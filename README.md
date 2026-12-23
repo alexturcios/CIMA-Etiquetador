@@ -1,19 +1,6 @@
-# Etiquetas de precio
+# Etiquetas de precio (góndola 80 × 40 mm)
 
-La app tiene dos formatos; se elige arriba a la derecha (**🧾 Rollo térmico** / **📄 Hojas Avery**). Cada formato guarda sus propios ajustes.
-
-## Rollo térmico (Rongta RP310)
-
-Etiquetas de **80.2 × 35 mm**, separación (gap) **3 mm**, una sobre otra (el lado de 80.2 mm a lo ancho del cabezal → rotación 0°). 203 dpi = 642 × 280 puntos.
-
-1. Inicie el ayudante (`Iniciar-Ayudante.bat`) y en el paso 3 elija **TSPL (Rongta / TSC / Xprinter)** → *Enviar con el ayudante*.
-2. Con rollo nuevo pulse **Calibrar sensor** (GAPDETECT) una vez.
-3. Imprima **una etiqueta de prueba**. Si el contenido sale corrido, ajuste *Corrimiento horizontal / vertical* en ⚙️ Ajustes → Impresora térmica. Si sale de cabeza, rotación 180°.
-4. Las ofertas se imprimen con el mismo diseño, en blanco y negro (recuadro con borde en lugar de amarillo).
-
-## Hojas Avery 5160 (impresora de tinta)
-
-> Esta versión imprime en **hojas Carta de 30 etiquetas** (Avery 5160 / Pres-a-ply 30600, 2-5/8" × 1" = 66.675 × 25.4 mm) con una impresora de tinta normal (Epson L4360). Las ofertas salen a color.
+> **Rama `hojas-avery-5160`:** esta versión imprime en **hojas Carta de 30 etiquetas** (Avery 5160 / Pres-a-ply 30600, 2-5/8" × 1" = 66.675 × 25.4 mm) con una impresora de tinta normal (Epson L4360). La impresión en rollo (Rongta) queda en `main`.
 >
 > **Cómo imprimir al tamaño exacto**
 > 1. Paso 3 → **🧪 Hoja de prueba** en papel normal. La regla de arriba debe medir **100 mm**.

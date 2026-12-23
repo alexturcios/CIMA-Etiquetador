@@ -196,7 +196,7 @@ export function RawPanel({ lang, cfg, setCfg, busy, run, onMessage }: Props) {
 
       <p class="muted small">
         Tamaño enviado: {rot90 ? `${cfg.heightMm} × ${cfg.widthMm}` : `${cfg.widthMm} × ${cfg.heightMm}`} mm (rotación {cfg.rotation}°).{' '}
-        {!rot90 && `Las etiquetas salen una sobre otra con el lado de ${cfg.widthMm} mm a lo ancho del cabezal. Separación: ${cfg.gapMm} mm.`}
+        {!rot90 && 'Si el rollo sale con el lado corto a lo ancho del cabezal (lo más común), ponga Rotación 90° en Ajustes.'}
         {mode(raw.mode, rot90)}
       </p>
     </div>

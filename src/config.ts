@@ -9,11 +9,7 @@ export type Rotation = 0 | 90 | 180 | 270;
 export type Prefix2Mode = 'corregir' | 'sinCodigo' | 'error';
 export type PriceStyle = 'inline' | 'superindice';
 
-export type LabelFormat = 'rollo' | 'hoja';
-
 export interface LabelConfig {
-  /** rollo = impresora térmica (1 bit, ZPL/TSPL); hoja = Avery 5160 en impresora de tinta (ofertas a color). */
-  format: LabelFormat;
   /** Tamaño de la etiqueta troquelada. */
   widthMm: number;
   heightMm: number;
@@ -155,28 +151,24 @@ export const AVERY_5160: LabelConfig['sheet'] = {
   offsetYmm: 0,
 };
 
-/**
- * Rollo térmico Rongta RP310: etiquetas de 80.2 × 35 mm, separación 3 mm,
- * una sobre otra (el lado de 80.2 mm a lo ancho del cabezal → rotación 0°).
- */
+/** Rollo térmico 80×40 mm (Rongta RP310). */
 export const ROLL_CONFIG: LabelConfig = {
-  format: 'rollo',
-  widthMm: 80.2,
-  heightMm: 35,
+  widthMm: 80,
+  heightMm: 40,
   version: CONFIG_VERSION,
   gapMm: 3,
-  marginMm: 2,
+  marginMm: 1.5,
   dpi: 203,
   moduleDots: 0,
   rotation: 0,
   offsetXmm: 0,
-  offsetYmm: 0,
+  offsetYmm: 9.75,
   threshold: 150,
   fontFamily: 'Arial, Helvetica, sans-serif',
 
   name: {
-    xMm: 2,
-    yMm: 1.8,
+    xMm: 1.5,
+    yMm: 1.5,
     widthMm: 0,
     maxLines: 2,
     maxSizeMm: 4.4,
@@ -189,7 +181,7 @@ export const ROLL_CONFIG: LabelConfig = {
   price: {
     currency: 'L',
     style: 'inline',
-    maxSizeMm: 16,
+    maxSizeMm: 14,
     minSizeMm: 4,
     gapMm: 1.5,
     topMm: 0,
@@ -198,9 +190,9 @@ export const ROLL_CONFIG: LabelConfig = {
   },
 
   barcode: {
-    xMm: 2,
-    bottomMm: 33,
-    barHeightMm: 15,
+    xMm: 1.5,
+    bottomMm: 28.5,
+    barHeightMm: 13,
     showText: true,
     textSizeMm: 2.5,
     textGapMm: 0.3,
@@ -215,7 +207,7 @@ export const ROLL_CONFIG: LabelConfig = {
 
   prefix2: 'corregir',
 
-  offer: { headline: 'OFERTA', expiry: '', barHeightMm: 13 },
+  offer: { headline: 'OFERTA', expiry: '', barHeightMm: 8 },
 
   sheet: AVERY_5160,
 
@@ -224,7 +216,7 @@ export const ROLL_CONFIG: LabelConfig = {
     darkness: 15,
     speed: 3,
     media: 'termica_directa',
-    transport: 'helper',
+    transport: 'download',
     helperUrl: 'http://localhost:9310',
     printerName: '',
     netHost: '',
@@ -289,9 +281,6 @@ function deepMerge(base: unknown, patch: unknown): unknown {
  */
 export const DEFAULT_CONFIG: LabelConfig = mergeConfig(ROLL_CONFIG, {
   version: CONFIG_VERSION,
-  format: 'hoja',
-  gapMm: 3,
-  offer: { barHeightMm: 8 },
   widthMm: 66.675,
   heightMm: 25.4,
   dpi: 600,
@@ -306,6 +295,3 @@ export const DEFAULT_CONFIG: LabelConfig = mergeConfig(ROLL_CONFIG, {
   barcode: { xMm: 1.5, bottomMm: 23.9, barHeightMm: 10.5, textSizeMm: 2.1, textGapMm: 0.2, guardExtendMm: 1 },
   internalCode: { sizeMm: 2.4 },
 });
-
-/** Valores por defecto de cada formato. */
-export const FORMAT_DEFAULTS: Record<LabelFormat, LabelConfig> = { rollo: ROLL_CONFIG, hoja: DEFAULT_CONFIG };

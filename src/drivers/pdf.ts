@@ -1,5 +1,5 @@
 /**
- * PdfDriver: PDF con una etiqueta por página, del tamaño de la etiqueta (girado si hay rotación 90°).
+ * PdfDriver: PDF con páginas de 80×40 mm (o 40×80 si está rotado), una etiqueta por página.
  * Útil para probar en impresoras normales ("Tamaño real" / 100 %) y para archivo.
  */
 import { dotsPerMm, type LabelConfig } from '../config';
@@ -12,7 +12,7 @@ import { downloadBlob, timestamp, yieldToUi, type PrintDriver, type PrintOptions
 export class PdfDriver implements PrintDriver {
   id = 'pdf' as const;
   name = 'PDF';
-  description = 'Descarga un PDF con una etiqueta por página. Imprímalo al 100 % ("Tamaño real").';
+  description = 'Descarga un PDF con una etiqueta de 80×40 mm por página. Imprímalo al 100 % ("Tamaño real").';
 
   async render(labels: LabelJob[], cfg: LabelConfig, opts: PrintOptions = {}): Promise<void> {
     const { jsPDF } = await import('jspdf');

@@ -1,5 +1,5 @@
 /**
- * Hoja de calibración: página Carta o A4 con etiquetas a escala 100 %, marcas de corte
+ * Hoja de calibración: página Carta o A4 con etiquetas de 80×40 mm a escala 100 %, marcas de corte
  * y una regla de 100 mm para verificar que la impresora no escaló. Sirve para probar tamaño y escaneo
  * con una impresora de oficina antes de tener el rollo.
  */
