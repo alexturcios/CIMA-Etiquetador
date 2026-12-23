@@ -7,6 +7,7 @@ import { barcodeGeometry, totalModules, type BarcodeGeometry } from './barcode';
 import { bitmapFromRGBA, rotateBitmap, type Bitmap } from './bitmap';
 import { fitSingleLine, fitText } from './fit';
 import type { Symbology } from './gtin';
+import { drawOffer } from './offer';
 import { formatAmount, formatPrice } from './price';
 
 export interface LabelData {
@@ -335,9 +336,12 @@ export function renderLabel(data: LabelData, cfg: LabelConfig): RenderedLabel {
     renderCache.set(key, hit);
     return hit;
   }
-  const layout = layoutLabel(data, cfg, canvasMeasure());
+  let layout = layoutLabel(data, cfg, canvasMeasure());
   const { ctx } = makeCanvas(layout.W, layout.H);
-  drawLabel(ctx, layout);
+  if (data.offer) {
+    // oferta en 1 bit (térmica): mismo diseño en blanco y negro
+    layout = { ...layout, warnings: drawOffer(ctx, data, cfg, true) };
+  } else drawLabel(ctx, layout);
   const img = ctx.getImageData(0, 0, layout.W, layout.H);
   const bitmap = bitmapFromRGBA(img.data, layout.W, layout.H, cfg.threshold);
   const r = { layout, bitmap };

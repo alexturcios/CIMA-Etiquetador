@@ -86,26 +86,26 @@ describe('layout de etiqueta', () => {
       cfg,
       measure,
     );
-    expect(L.W).toBe(640);
-    expect(L.H).toBe(320);
+    expect(L.W).toBe(642); // 80.2 mm × 8
+    expect(L.H).toBe(280); // 35 mm × 8
     expect(L.md).toBe(3);
     const B = L.barcode!;
     expect(Number.isInteger(B.barsX)).toBe(true);
     expect(Number.isInteger(B.top)).toBe(true);
-    expect(B.x0).toBe(12); // margen 1.5 mm
-    expect(B.barsX).toBe(12 + 11 * 3); // zona de silencio izquierda de 11 módulos
-    expect(B.x0 + B.width).toBeLessThanOrEqual(640 - 12);
+    expect(B.x0).toBe(16); // 2 mm
+    expect(B.barsX).toBe(16 + 11 * 3); // zona de silencio izquierda de 11 módulos
+    expect(B.x0 + B.width).toBeLessThanOrEqual(642 - 16);
     expect(L.warnings).toEqual([]);
     expect(L.price.box.x).toBeGreaterThan(B.x0 + B.width);
   });
 
-  it('300 dpi → 960×480 puntos y módulo de 4 puntos', () => {
+  it('300 dpi → 962×420 puntos y módulo de 4 puntos', () => {
     const L = layoutLabel(
       { name: 'X', price: 1, unit: '', barcode: { symbology: 'ean13', code: '7411000329702' } },
       { ...cfg, dpi: 300 },
       measure,
     );
-    expect([L.W, L.H, L.md]).toEqual([960, 480, 4]);
+    expect([L.W, L.H, L.md]).toEqual([962, 420, 4]);
   });
 
   it('producto por libra muestra "por lb"', () => {

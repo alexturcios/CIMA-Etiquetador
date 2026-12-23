@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import { DEFAULT_CONFIG, dotsPerMm, moduleDots, type LabelConfig } from '../config';
+import { dotsPerMm, FORMAT_DEFAULTS, moduleDots, type LabelConfig, type LabelFormat } from '../config';
 import { barcodeGeometry, totalModules } from '../lib/barcode';
 import type { LabelData } from '../lib/render';
 import { LabelPreview } from './LabelPreview';
@@ -16,7 +16,20 @@ interface Field {
   help?: string;
 }
 
-const SECTIONS: { title: string; fields: Field[] }[] = [
+const SECTIONS: { title: string; only?: LabelFormat; fields: Field[] }[] = [
+  {
+    title: 'Impresora térmica',
+    only: 'rollo',
+    fields: [
+      { path: 'dpi', label: 'Resolución', kind: 'select', options: [[203, '203 dpi (8 puntos/mm)'], [300, '300 dpi (12 puntos/mm)']] },
+      { path: 'moduleDots', label: 'Ancho de barra (módulo)', unit: 'puntos', step: 1, min: 0, max: 8, help: '0 = automático (3 a 203 dpi, 4 a 300 dpi)' },
+      { path: 'rotation', label: 'Rotación de salida', kind: 'select', options: [[0, '0°'], [90, '90°'], [180, '180°'], [270, '270°']], help: 'Etiquetas una sobre otra = 0°. Si sale de cabeza, 180°.' },
+      { path: 'offsetXmm', label: 'Corrimiento horizontal', unit: 'mm', step: 0.25, help: 'Positivo = a la derecha' },
+      { path: 'offsetYmm', label: 'Corrimiento vertical', unit: 'mm', step: 0.25, help: 'Positivo = hacia abajo' },
+      { path: 'threshold', label: 'Umbral de negro (1 bit)', step: 5, min: 40, max: 250, help: 'Más alto = texto más grueso' },
+      { path: 'gapMm', label: 'Separación entre etiquetas (gap)', unit: 'mm', step: 0.5 },
+    ],
+  },
   {
     title: 'Etiquetas de oferta',
     fields: [
@@ -27,6 +40,7 @@ const SECTIONS: { title: string; fields: Field[] }[] = [
   },
   {
     title: 'Hoja de etiquetas',
+    only: 'hoja',
     fields: [
       { path: 'sheet.offsetXmm', label: 'Corrección horizontal de la impresora', unit: 'mm', step: 0.25, help: 'Positivo = a la derecha' },
       { path: 'sheet.offsetYmm', label: 'Corrección vertical de la impresora', unit: 'mm', step: 0.25, help: 'Positivo = hacia abajo' },
@@ -40,6 +54,7 @@ const SECTIONS: { title: string; fields: Field[] }[] = [
   },
   {
     title: 'Impresión',
+    only: 'hoja',
     fields: [
       { path: 'dpi', label: 'Resolución de dibujo', kind: 'select', options: [[600, '600 dpi (24 puntos/mm)'], [300, '300 dpi (12 puntos/mm)']] },
       { path: 'moduleDots', label: 'Ancho de barra (módulo)', unit: 'puntos', step: 1, min: 0, max: 12, help: '0 = automático. A 600 dpi: 7 = 0.29 mm, 8 = 0.33 mm (100 %)' },
@@ -183,7 +198,7 @@ export function Settings({ cfg, setCfg, sample, screenScale, setScreenScale, onC
           ))}
         </div>
         <div class="settings-body">
-          {SECTIONS.map((s) => (
+          {SECTIONS.filter((s) => !s.only || s.only === cfg.format).map((s) => (
             <fieldset key={s.title}>
               <legend>{s.title}</legend>
               {s.fields.map((f) => {
@@ -236,7 +251,7 @@ export function Settings({ cfg, setCfg, sample, screenScale, setScreenScale, onC
             class="btn btn-danger"
             type="button"
             onClick={() => {
-              if (confirm('¿Restablecer todos los ajustes de etiqueta a los valores originales?')) setCfg(structuredClone(DEFAULT_CONFIG));
+              if (confirm('¿Restablecer todos los ajustes de etiqueta a los valores originales?')) setCfg(structuredClone(FORMAT_DEFAULTS[cfg.format]));
             }}
           >
             Restablecer valores

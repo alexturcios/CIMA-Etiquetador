@@ -9,13 +9,13 @@ describe('comandos de mantenimiento', () => {
 
   it('TSPL calibrar define tamaño y gap antes de GAPDETECT', () => {
     const s = dec(utilityCommand('tspl', 'calibrar', cfg));
-    expect(s).toContain('SIZE 80 mm,40 mm\r\n');
+    expect(s).toContain('SIZE 80.2 mm,35 mm\r\n');
     expect(s).toContain('GAP 3 mm,0 mm\r\n');
     expect(s.trim().endsWith('GAPDETECT')).toBe(true);
   });
 
-  it('TSPL con rotación 90° usa 30 × 80 mm', () => {
-    expect(dec(utilityCommand('tspl', 'avanzar', { ...cfg, rotation: 90 }))).toContain('SIZE 40 mm,80 mm');
+  it('TSPL con rotación 90° intercambia ancho y alto', () => {
+    expect(dec(utilityCommand('tspl', 'avanzar', { ...cfg, rotation: 90 }))).toContain('SIZE 35 mm,80.2 mm');
   });
 
   it('ZPL', () => {
@@ -24,11 +24,11 @@ describe('comandos de mantenimiento', () => {
   });
 });
 
-describe('80×40 y cortador', () => {
-  it('ajustes guardados antiguos pasan a 80×40 con corrimiento 9.75, sin perder lo demás', async () => {
+describe('rollo 80.2×35 y cortador', () => {
+  it('ajustes guardados antiguos toman el tamaño nuevo, sin perder lo demás', async () => {
     const { mergeConfig } = await import('../src/config');
     const c = mergeConfig(ROLL_CONFIG, { heightMm: 30, offsetYmm: 0, dpi: 300, rotation: 90 });
-    expect([c.heightMm, c.offsetYmm, c.dpi, c.rotation, c.version]).toEqual([40, 9.75, 300, 90, 2]);
+    expect([c.heightMm, c.offsetYmm, c.dpi, c.rotation, c.version]).toEqual([35, 0, 300, 90, 2]);
     // ya migrado: se respeta lo que elija el usuario
     expect(mergeConfig(ROLL_CONFIG, { version: 2, heightMm: 50, offsetYmm: 0 }).heightMm).toBe(50);
   });

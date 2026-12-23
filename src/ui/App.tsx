@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { DEFAULT_CONFIG, mergeConfig, type LabelConfig } from '../config';
+import { FORMAT_DEFAULTS, mergeConfig, type LabelConfig, type LabelFormat } from '../config';
+import type { DriverId } from '../drivers';
 import { setSimulatorView } from '../drivers/simulator';
 import { buildFixtureXlsx } from '../lib/fixtureBook';
 import { defaultSelection, expandJobs, toLabelData, type LabelJob, type Selection } from '../lib/labels';
@@ -20,6 +21,7 @@ import type { LabelData } from '../lib/render';
 import { load, save } from '../lib/storage';
 import { summarize, validateAll, type ProductEdit } from '../lib/validate';
 import { Mapping } from './Mapping';
+import { PrintStep } from './PrintStep';
 import { SheetPrintStep } from './SheetPrintStep';
 import { Review } from './Review';
 import { Settings } from './Settings';
@@ -51,7 +53,19 @@ const SAMPLE_LABEL: LabelData = {
 };
 
 export function App() {
-  const [cfg, setCfgState] = useState<LabelConfig>(() => mergeConfig(DEFAULT_CONFIG, load('config-hoja', null)));
+  const [format, setFormatState] = useState<LabelFormat>(() => load('formato', 'rollo'));
+  const loadCfg = (f: LabelFormat) => mergeConfig(FORMAT_DEFAULTS[f], load(`config-${f}`, null));
+  const [cfg, setCfgState] = useState<LabelConfig>(() => loadCfg(load('formato', 'rollo')));
+  const [driverId, setDriverIdState] = useState<DriverId>(() => load('driver', 'tspl'));
+  const setDriverId = (d: DriverId) => {
+    setDriverIdState(d);
+    save('driver', d);
+  };
+  const setFormat = (f: LabelFormat) => {
+    setFormatState(f);
+    save('formato', f);
+    setCfgState(loadCfg(f));
+  };
   const [screenScale, setScreenScale] = useState<number>(() => load('escalaPantalla', 1));
   const [allowErrors, setAllowErrorsState] = useState<boolean>(() => load('permitirErrores', false));
   const setAllowErrors = (v: boolean) => {
@@ -70,7 +84,7 @@ export function App() {
 
   const setCfg = (c: LabelConfig) => {
     setCfgState(c);
-    save('config-hoja', c);
+    save(`config-${c.format}`, c);
   };
 
   useEffect(() => {
@@ -210,6 +224,14 @@ export function App() {
             </li>
           ))}
         </ol>
+        <div class="format-switch" role="group" aria-label="Formato de etiqueta">
+          <button type="button" class={format === 'rollo' ? 'active' : ''} onClick={() => setFormat('rollo')} title="Impresora térmica Rongta RP310">
+            🧾 Rollo térmico
+          </button>
+          <button type="button" class={format === 'hoja' ? 'active' : ''} onClick={() => setFormat('hoja')} title="Hojas Avery 5160 en impresora de tinta">
+            📄 Hojas Avery
+          </button>
+        </div>
         <button class="btn" type="button" onClick={() => setShowSettings(true)}>
           ⚙️ Ajustes
         </button>
@@ -254,7 +276,20 @@ export function App() {
             />
           </>
         )}
-        {step === 'print' && (
+        {step === 'print' && format === 'rollo' && (
+          <PrintStep
+            key={signature}
+            jobs={jobs}
+            signature={signature}
+            cfg={cfg}
+            setCfg={setCfg}
+            driverId={driverId}
+            setDriverId={setDriverId}
+            onBack={() => setStep('review')}
+            onSettings={() => setShowSettings(true)}
+          />
+        )}
+        {step === 'print' && format === 'hoja' && (
           <SheetPrintStep
             key={signature}
             jobs={jobs}

@@ -37,7 +37,7 @@ export function LabelPreview({ data, cfg, lazy = false, zoom = 1, onWarnings }: 
   useEffect(() => {
     if (!visible || !ref.current) return;
     try {
-      if (data.offer) {
+      if (data.offer && cfg.format === 'hoja') {
         const r = renderOffer(data, cfg);
         const c = ref.current;
         c.width = r.canvas.width;

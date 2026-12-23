@@ -206,3 +206,10 @@ legend { font-weight: 700; padding: 0 6px; }
 .allow-toggle { display: flex; align-items: center; gap: 8px; font-weight: 700; white-space: nowrap; cursor: pointer;
   background: #fff; border: 1px solid currentColor; border-radius: 8px; padding: 8px 12px; }
 .allow-toggle input { width: 20px; height: 20px; }
+
+/* Cambio de formato (rollo / hojas) */
+.format-switch { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; }
+.format-switch button { border: 0; background: transparent; padding: 9px 14px; font: inherit; font-weight: 600; cursor: pointer; color: var(--muted); }
+.format-switch button + button { border-left: 1px solid var(--line); }
+.format-switch button.active { background: var(--green); color: #fff; }
+@media (max-width: 860px) { .format-switch button { padding: 8px 10px; font-size: .9rem; } }
